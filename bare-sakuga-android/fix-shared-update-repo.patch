@@ -1,0 +1,68 @@
+--- a/overlays/apply.py
++++ b/overlays/apply.py
+@@ -281,18 +281,28 @@
+ 
+ def updater_content(old: str, release_channel_ready: bool = False) -> str:
+     """Own the update channel. An official Bare APK cannot update this distinct app ID."""
+-    replacement = "https://github.com/harshsinghalh/bare-sakuga-android/releases"
+-    for field, uri in (("RELEASES_FEED", replacement + ".atom"),
+-                       ("RELEASES_PAGE", replacement + "/latest")):
+-        # Match the declaration, not arbitrary GitHub URLs in comments or help pages.
+-        pattern = (r'(private static final String ' + field +
+-                   r'\s*=\s*\n\s*)"https://github.com/[^"\s]+";')
+-        if field == "RELEASES_PAGE":
+-            pattern = (r'(public static final String ' + field +
+-                       r'\s*=\s*\n\s*)"https://github.com/[^"\s]+";')
++    # Bare 2.0.10 uses a shared REPO constant; older fixture sources had
++    # literal URLs. Preserve the tag-page builder's origin as well as the feed.
++    repository = "https://github.com/harshsinghalh/bare-sakuga-android"
++    replacement = repository + "/releases"
++    shared = r'(private static final String REPO\s*=\s*)"https://github.com/[^"\s]+";'
++    matches = len(re.findall(shared, old))
++    if matches > 1:
++        raise ValueError("Duplicate Bare release repository declaration")
++    if matches:
++        old = re.sub(shared, lambda m: m.group(1) + '"' + repository + '";', old)
++    for field, scope, suffix in (
++            ("RELEASES_FEED", "private", ".atom"),
++            ("RELEASES_PAGE", "public", "/latest")):
++        # Allow exactly the documented upstream forms, never arbitrary expressions.
++        expression = (r'"https://github.com/[^"\s]+"'
++                      + (r'|REPO\s*\+\s*"/releases' + re.escape(suffix) + '"'
++                         if matches else ""))
++        pattern = (r'(' + scope + r' static final String ' + field
++                   + r'\s*=\s*)(?:' + expression + r');')
+         if len(re.findall(pattern, old)) != 1:
+             raise ValueError("Bare update channel declaration changed: " + field)
+-        old = re.sub(pattern, lambda m: m.group(1) + '"' + uri + '";', old)
++        old = re.sub(pattern, lambda m: m.group(1) + '"' + replacement + suffix + '";', old)
+     # A fork without published releases must not check an absent endpoint on every startup.
+     # Manual checks remain explicit. This guard is a method, not a compile-time constant, to
+     # keep the remainder of Bare's foreground updater reachable under Java rules.
+--- a/tests/test_overlay.py
++++ b/tests/test_overlay.py
+@@ -202,6 +202,24 @@
+         self.assertEqual(ready.count("if (!sakugaReleaseChannelReady()) return;"), 1)
+         self.assertEqual(ready, overlay.updater_content(ready, release_channel_ready=True))
+ 
++    def test_fork_update_shared_repository_and_tag_url(self):
++        source = """class BareUpdateCheck {
++    private static final String REPO = "https://github.com/BareBrowser/bare-browser";
++    private static final String RELEASES_FEED = REPO + "/releases.atom";
++    public static final String RELEASES_PAGE = REPO + "/releases/latest";
++    public static String releasePageFor(String tag) {
++        return REPO + "/releases/tag/" + tag;
++    }
++    public static void onBrowserForegrounded() {
++    }
++}
++"""
++        patched = overlay.updater_content(source)
++        self.assertNotIn("https://github.com/BareBrowser/bare-browser", patched)
++        self.assertIn('REPO = "https://github.com/harshsinghalh/bare-sakuga-android";', patched)
++        self.assertIn('return REPO + "/releases/tag/" + tag;', patched)
++        self.assertEqual(patched, overlay.updater_content(patched))
++
+     def test_two_packages_would_not_share_storage(self):
+         self.assertNotEqual("io.github.harshsinghalh.bareglass",
+                             "io.github.harshsinghalh.baresakuga")

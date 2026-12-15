@@ -8,6 +8,7 @@ test ! -e src || { echo "Refusing to overwrite existing extracted source"; exit 
 mkdir src
 tar -xzf native-build-source.tar.gz -C src
 gzip -dc native-v06.patch.gz | (cd src && patch -p1 --batch --forward)
+(cd src && patch -p1 --batch --forward < ../fix-shared-update-repo.patch)
 cp exact-upstream-check.py src/scripts/check-exact-upstream.py
 # Refresh the per-file manifest only after verifying both immutable source inputs.
 (cd src && python3 - <<'PY'

@@ -1,4 +1,4 @@
-name: Real Android 13 native component tests (not full browser)
+name: Android 13 GPU optics, component and original library stress tests
 on:
   push:
     branches: [bare-sakuga-android-build]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   components:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

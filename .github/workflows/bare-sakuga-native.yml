@@ -1,0 +1,66 @@
+name: Bare Sakuga Android source checks and Chromium APKs
+on:
+  push:
+    branches: [bare-sakuga-android-build]
+    paths:
+      - "bare-sakuga-android/**"
+      - ".github/workflows/bare-sakuga-native.yml"
+  pull_request:
+    paths:
+      - "bare-sakuga-android/**"
+      - ".github/workflows/bare-sakuga-native.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-checks:
+    name: Native source checks, not an APK build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source archive SHA-256
+        run: echo "9380e78ff5f84ab842ac90d2dbbcd1aa1deb14939478557a4a0b6e37af44f4c4  bare-sakuga-android/native-build-source.tar.gz" | sha256sum -c
+      - name: Extract native source
+        run: |
+          mkdir -p bare-sakuga-android/src
+          tar -xzf bare-sakuga-android/native-build-source.tar.gz -C bare-sakuga-android/src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Run Python native checks, compile Python and lint shell
+        working-directory: bare-sakuga-android/src
+        run: |
+          python3 -m unittest discover -s tests -q
+          python3 -m compileall -q overlays scripts
+          bash -n scripts/*.sh
+  apk-build:
+    name: Real Chromium build - both ARM64 variants
+    if: github.event_name != 'pull_request'
+    needs: source-checks
+    runs-on: [self-hosted, linux, x64, bare-chromium-builder]
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract verified source
+        run: |
+          echo "9380e78ff5f84ab842ac90d2dbbcd1aa1deb14939478557a4a0b6e37af44f4c4  bare-sakuga-android/native-build-source.tar.gz" | sha256sum -c
+          mkdir -p bare-sakuga-android/src
+          tar -xzf bare-sakuga-android/native-build-source.tar.gz -C bare-sakuga-android/src
+      - name: Compile and validate Glass and Original Sakuga APKs
+        working-directory: bare-sakuga-android/src
+        env:
+          BARE_BUILD_ROOT: /work/bare-sakuga-build
+        run: bash scripts/build-two-apks.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bare-Sakuga-BOTH-ARM64-APK-development-unverified
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            bare-sakuga-android/src/out/Bare-Glass-Sakuga-arm64-v8a-development.apk
+            bare-sakuga-android/src/out/Bare-Original-Sakuga-arm64-v8a-development.apk
+            bare-sakuga-android/src/out/SHA256SUMS.txt

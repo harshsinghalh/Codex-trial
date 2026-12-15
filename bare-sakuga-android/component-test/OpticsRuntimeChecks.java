@@ -43,6 +43,7 @@ final class OpticsRuntimeChecks {
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         final Bitmap source=Bitmap.createBitmap(256,128,Bitmap.Config.ARGB_8888);
         volatile boolean drawn,hardware;
+        volatile int backend;
         float strength;
         LensView(Activity a){
             super(a);Canvas c=new Canvas(source);
@@ -60,6 +61,7 @@ final class OpticsRuntimeChecks {
             c.drawBitmap(source,null,all,p);
             hardware=c.isHardwareAccelerated();
             drawn=optics.draw(c,lens,Math.min(getWidth(),getHeight())*.12f,false,strength);
+            backend=optics.lastBackend();
         }
     }
     Bitmap copy(View v)throws Exception{
@@ -82,6 +84,33 @@ final class OpticsRuntimeChecks {
     static int diff(int a,int b){
         return Math.abs(Color.red(a)-Color.red(b))+Math.abs(Color.green(a)-Color.green(b))+Math.abs(Color.blue(a)-Color.blue(b));
     }
+
+    void softwareStress()throws Exception{
+        final long[] times=new long[240];final int[] rendered={0};final long[] hashes=new long[2];
+        ui(new Runnable(){@Override public void run(){
+            Bitmap src=Bitmap.createBitmap(256,128,Bitmap.Config.ARGB_8888);
+            Canvas sc=new Canvas(src);Paint p=new Paint();
+            for(int i=0;i<32;i++){p.setColor(i%2==0?0xFF101020:0xFFF6D5FE);sc.drawRect(i*8,0,(i+1)*8,128,p);}
+            GlassOptics optics=new GlassOptics();
+            optics.setSource(src,new RectF(0,0,256,128));
+            Bitmap dst=Bitmap.createBitmap(256,128,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(dst);
+            RectF lens=new RectF(20,16,200,112);
+            optics.draw(c,lens,20,false,0);hashes[0]=NativeUiTest.hash(dst);
+            dst.eraseColor(0);optics.draw(c,lens,20,false,18);hashes[1]=NativeUiTest.hash(dst);
+            for(int i=0;i<times.length;i++){
+                lens.set(12+(i%20),10,198+(i%20),115);
+                long start=System.nanoTime();
+                if(optics.draw(c,lens,18,(i&1)!=0,8+(i%13))&&optics.lastBackend()==2)rendered[0]++;
+                times[i]=System.nanoTime()-start;
+            }
+            optics.clear();dst.recycle();src.recycle();
+        }});
+        test.ok(hashes[0]!=hashes[1],"software fallback refracts real pixels rather than drawing a static material");
+        test.ok(rendered[0]==times.length,"240 bounded CPU warp operations succeeded across materials and geometries");
+        java.util.Arrays.sort(times);
+        android.util.Log.i("BareOpticsTest","CPU renderer-only p50="+(times[times.length/2]/1e6)+" ms p95="+(times[(int)(times.length*.95)]/1e6)+" ms; emulator, not phone frame timing");
+    }
+
     void gpu()throws Exception{
         final LensView[] ref={null};
         ui(new Runnable(){@Override public void run(){
@@ -93,7 +122,8 @@ final class OpticsRuntimeChecks {
         }});
         LensView v=ref[0];
         for(int i=0;i<30&&!v.drawn;i++)sleep(100);
-        test.ok(v.hardware&&v.drawn,"AGSL executes on Android 13 hardware Canvas, not a gradient fallback");
+        test.ok(v.hardware&&v.drawn&&v.backend!=0,"actual pixel lens on hardware Canvas: hardware="+v.hardware+" drawn="+v.drawn+" backend="+v.backend);
+        android.util.Log.i("BareOpticsTest","Lens backend="+(v.backend==1?"AGSL":"bounded CPU warp"));
         sleep(250);
         Bitmap identity=copy(v);
         ui(new Runnable(){@Override public void run(){v.strength=18;v.invalidate();}});
@@ -108,7 +138,7 @@ final class OpticsRuntimeChecks {
         }
         test.ok(inner>Math.max(60,innerArea/200),"real backdrop pixels displaced by the lens");
         test.ok(outer<=Math.max(8,outerArea/1000),"outside-lens source pixels remain unchanged");
-        android.util.Log.i("BareOpticsTest","GPU refraction: "+inner+" displaced pixels, "+outer+" changed outside lens");
+        android.util.Log.i("BareOpticsTest","Optical refraction: "+inner+" displaced pixels, "+outer+" changed outside lens, backend="+v.backend);
         identity.recycle();warped.recycle();
         ui(new Runnable(){@Override public void run(){
             v.optics.clear();v.invalidate();activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -229,7 +259,7 @@ final class OpticsRuntimeChecks {
         }
         sleep(500);
         ui(new Runnable(){@Override public void run(){n[0]=ComponentMotion.activeForTest(root[0]);}});
-        test.ok(n[0]==0,"960 setting transitions under rapid style changes settle without persistent effects");
+        test.ok(n[0]==0,"960 setting state writes under rapid style changes settle without persistent effects");
         ui(new Runnable(){@Override public void run(){activity.setContentView(new FrameLayout(activity));}});
     }
     String eval(WebView web,String js)throws Exception{

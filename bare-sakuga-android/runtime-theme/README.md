@@ -1,15 +1,13 @@
-# Single-APK runtime style + native motion (experimental)
+# Bare Sakuga dual-style native retrofit: optics and component library
 
-One independently signed ARM64 Bare Browser 2.0.10 binary retrofit. The browser engine, manifest and all non-DEX/non-signature entries remain identical to the SHA-256-pinned official release.
+One independently signed, ARM64 Bare 2.0.10 experimental retrofit. It is not an official Bare release or a complete ground-up Chromium rebuild.
 
-- Settings > Appearance > UI style selects Original Sakuga or Liquid Glass Sakuga, independently of light/dark appearance.
-- Both share native toolbar anticipation, squash and rebound plus the animated segmented choice.
-- The real SwipeRefreshLayout receives a single-contour narrowing waist during a physical pull, plus tapered liquid jets and droplets only after Bare's accepted refresh transition. Original reload and page movement remain authoritative.
-- Long-press configurable buttons in Settings > Appearance > Address bar & toolbar preview, then drag onto another configurable button. Full layout slots 0, 1 and 3; minimal layout slots 0 and 3. Original tap-to-assign remains available. Target brackets, lifted drag shadow, and short mecha-lock landing. Uses the exact validated Bare action/key/write APIs and invalidates Bare's layout cache. Fixed menu, new-tab, address shortcut and hidden/unavailable views are excluded.
-- Bounded effects, cached paths and paints, no idle animation requests, reduced-motion support.
+- Both persistent UI styles, independent light/dark appearance, real native toolbar and menu buttons, liquid refresh, local toolbar drag/reorder.
+- Component-specific native feedback hooks for the actual preference holder, toggle/checkbox/radio/seekbar/input state changes, native tab card press/selection, address field focus, swipe slider and progress bar.
+- Actual sampled rounded-lens optics, AGSL on supported Android 13+ hardware, bounded 96x64 CPU pixel-warp fallback. Refraction on the actual selector rail; live browser sample only during a physical press where the control overlaps its own visible non-secure Chromium compositor SurfaceView. Elsewhere a matte optical fallback, not invented refraction. No new permissions, persistent webpage imagery, or network.
+- Settings > Appearance > Sakuga motion library: all 30 original scripts copied verbatim from the pinned Sakuga MIT source and all 30 interactive example pages with material/night token overrides. One offline example active at a time. No native JS command bridge. This is a reference library, not a claim that all original web widgets have become native browser controls.
+- Build gates include source pin, original component registry and exact hashes, four-mode desktop interaction stress, DEX/API inventory, APK signing and unchanged upstream engine/manifest/non-DEX entries except explicit new assets. Android 13 helper tests use a disposable test APK with synthetic content, not the full ARM browser.
 
-The source is a focused native retrofit, **not** a full ground-up Chromium build or original 30-component Sakuga port. Glass is a translucent optical material, not true backdrop refraction. Only applicable implemented controls animate; tab management, all settings components, and full motion coverage remain unfinished. No claim of device-proven performance. Physical ColorOS 13 testing is still outstanding. The API 33 emulator lacked ARM translation; the API 35 translated emulator failed to launch even official Bare, so neither established a full browser runtime verdict.
+The native motion hooks are adaptations, not a pixel-identical port of the entire original Sakuga library. Full browser runtime on ColorOS 13, device frame timing and complete UI-wide refraction remain unverified. Controls with no eligible safe backdrop must not capture unrelated content. Browser package ID is preserved; independent ephemeral test certificate prevents updating official Bare or earlier independently signed builds.
 
-Official package ID is preserved, with an independent ephemeral development certificate. Cannot update official Bare or earlier independently signed builds. Do not uninstall official Bare without backing up browser data. Use an isolated test device/profile.
-
-Original Sakuga MIT source: https://github.com/finktheartist/sakuga-vfx/tree/7528b254aad27dbb60273ad37961457139da6680 . License in SAKUGA-LICENSE.txt. Bare source: https://github.com/BareBrowser/bare-browser/tree/v2.0.10 .
+Bare license: BARE-LICENSE.txt. Sakuga MIT license: SAKUGA-LICENSE.txt and original LICENSE in packaged assets. Original repo pin 7528b254aad27dbb60273ad37961457139da6680.

@@ -161,7 +161,7 @@ public final class NativeUiTest extends Instrumentation {
             if(error[0]!=null)throw error[0];
             if(!"verify".equals(arguments.getString("mode"))){
                 OpticsRuntimeChecks checks=new OpticsRuntimeChecks(this,a);
-                checks.gpu();checks.surface();checks.controls();checks.library();
+                checks.softwareStress();checks.gpu();checks.surface();checks.controls();checks.library();
                 runOnMainSync(new Runnable(){@Override public void run(){SakugaStyle.setGlass(a,true);}});
             }
             report.putString("stream","PASS: "+checks+" real Android 13 native component checks\n");

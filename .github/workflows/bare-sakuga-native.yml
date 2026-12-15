@@ -12,18 +12,16 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: bare-sakuga-native-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   source-checks:
     name: Native source checks, not an APK build
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Verify source archive SHA-256
-        run: echo "9380e78ff5f84ab842ac90d2dbbcd1aa1deb14939478557a4a0b6e37af44f4c4  bare-sakuga-android/native-build-source.tar.gz" | sha256sum -c
-      - name: Extract native source
-        run: |
-          mkdir -p bare-sakuga-android/src
-          tar -xzf bare-sakuga-android/native-build-source.tar.gz -C bare-sakuga-android/src
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -31,12 +29,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Run Python native checks, compile Python and lint shell
+      - name: Verify and prepare revised native overlay
+        run: bash bare-sakuga-android/prepare-native-v06.sh
+      - name: Run local native checks
         working-directory: bare-sakuga-android/src
         run: |
           python3 -m unittest discover -s tests -q
           python3 -m compileall -q overlays scripts
-          bash -n scripts/*.sh
+          for f in scripts/*.sh; do bash -n "$f"; done
+      - name: Apply overlays to reconstructed pinned upstream sources
+        working-directory: bare-sakuga-android/src
+        run: python3 scripts/check-exact-upstream.py
   apk-build:
     name: Real Chromium build - both ARM64 variants
     if: github.event_name != 'pull_request'
@@ -45,11 +48,8 @@ jobs:
     timeout-minutes: 720
     steps:
       - uses: actions/checkout@v4
-      - name: Extract verified source
-        run: |
-          echo "9380e78ff5f84ab842ac90d2dbbcd1aa1deb14939478557a4a0b6e37af44f4c4  bare-sakuga-android/native-build-source.tar.gz" | sha256sum -c
-          mkdir -p bare-sakuga-android/src
-          tar -xzf bare-sakuga-android/native-build-source.tar.gz -C bare-sakuga-android/src
+      - name: Verify and prepare revised native overlay
+        run: bash bare-sakuga-android/prepare-native-v06.sh
       - name: Compile and validate Glass and Original Sakuga APKs
         working-directory: bare-sakuga-android/src
         env:

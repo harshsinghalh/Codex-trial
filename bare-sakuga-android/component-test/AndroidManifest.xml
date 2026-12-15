@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.baresakuga.componenttest">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="33"/>
+  <application android:label="Bare native test harness" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:name="dev.baresakuga.nativechrome.ProbeActivity" android:exported="true"/>
+  </application>
+  <instrumentation android:name="dev.baresakuga.nativechrome.NativeUiTest" android:targetPackage="dev.baresakuga.componenttest" android:functionalTest="true"/>
+</manifest>

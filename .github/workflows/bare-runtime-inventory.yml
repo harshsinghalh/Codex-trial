@@ -1,0 +1,29 @@
+name: Bare runtime appearance and component inventory
+on:
+  push:
+    branches: [bare-sakuga-android-build]
+    paths: ['.github/workflows/bare-runtime-inventory.yml', 'bare-sakuga-android/runtime-theme/Inspect.java']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch and verify pinned Bare release
+        run: |
+          mkdir -p work/tools work/input
+          curl -fL --retry 2 -o work/input/Bare.apk https://github.com/BareBrowser/bare-browser/releases/download/v2.0.10/Bare-2.0.10-arm64-v8a.apk
+          echo '4108fe2788a79933ee21b504c4b3515f8fd7d3302f809384ea4114966f27ed6b  work/input/Bare.apk' | sha256sum -c
+          unzip -j work/input/Bare.apk classes.dex classes2.dex -d work/input
+          mvn -B -q -f bare-sakuga-android/native-retrofit/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime -DoutputDirectory="$PWD/work/tools"
+      - name: Inspect real settings, toolbar and pull-refresh DEX methods
+        run: |
+          javac -cp 'work/tools/*' -d work bare-sakuga-android/runtime-theme/Inspect.java
+          java -Xmx2g -cp 'work/tools/*:work' Inspect work/input/classes.dex work/input/classes2.dex > work/inventory.txt
+          cat work/inventory.txt

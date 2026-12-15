@@ -31,6 +31,13 @@ public final class PatchDex {
     static final String REFRESH_ORIGINAL="bareSakugaOriginalRefreshing";
     static final String PREVIEW_ORIGINAL="bareSakugaOriginalBind";
     static final String PREF="Landroidx/preference/Preference;";
+    static final String TAB="Lorg/chromium/chrome/browser/tasks/tab_management/TabGridView;";
+    static final String ADDRESS="Lorg/chromium/chrome/browser/omnibox/LocationBarPhone;";
+    static final String SLIDER=NS+"BareToolbarSwipeSlider;";
+    static final String LOADING="Lorg/chromium/chrome/browser/toolbar/ToolbarProgressBar;";
+    static final String COMPONENT=HELP+"ComponentMotion;";
+    static final String RECTF="Landroid/graphics/RectF;";
+    static final Set<String> OBSERVED=Set.of(PREF,TAB,ADDRESS,SLIDER,LOADING);
     static final String SCREEN="Landroidx/preference/PreferenceScreen;";
     static final String INIT_KEY="M1(Ljava/lang/String;Landroid/os/Bundle;)V";
     static final String ORIGINAL="bareSakugaOriginalCreatePreferences";
@@ -75,6 +82,7 @@ public final class PatchDex {
         if((lookup(map,PREF,"u()V").getAccessFlags()&16)!=0)
             throw new IllegalStateException("Preference click method is final");
         verifyMotionApi(map);
+        verifyComponents(map);
         System.out.println("PASS: exact native Appearance and AndroidX Preference signatures");
     }
     static ClassDef withAppearance(ClassDef c,Map<String,Set<String>> expected) {
@@ -294,6 +302,79 @@ public final class PatchDex {
         return rewritten(c,methods);
     }
 
+
+    static void verifyComponents(Map<String,ClassDef> map){
+        Method pref=lookup(map,PREF,"t(Lr4c;)V");
+        if(!references(pref,"Lfsc;->q:"+VIEW))throw new IllegalStateException("Preference holder root changed");
+        field(map,"Lfsc;","q",VIEW,1,8);
+        publicMethod(map,TAB,"onAttachedToWindow()V");
+        publicMethod(map,ADDRESS,"onFinishInflate()V");
+        publicMethod(map,SLIDER,"onDraw("+CANVAS+")V");
+        field(map,SLIDER,"v","F",1,8);
+        field(map,SLIDER,"r",RECTF,1,8);
+        publicMethod(map,LOADING,"draw("+CANVAS+")V");
+        field(map,LOADING,"x","F",1,8);
+        System.out.println("PASS: exact native settings root, tab/omnibox lifecycle, swipe slider and progress view");
+    }
+    static ImmutableMethod renameViewOriginal(Method m,String name){
+        if(m.getImplementation()==null||(m.getAccessFlags()&9)!=1)
+            throw new IllegalStateException("Unexpected observed method "+key(m));
+        // Super calls resolve relative to the defining class, which is unchanged.
+        // Only the original matching view lifecycle/draw method is permitted.
+        for(Instruction i:m.getImplementation().getInstructions())
+            if(i.getOpcode()==Opcode.INVOKE_SUPER||i.getOpcode()==Opcode.INVOKE_SUPER_RANGE){
+                if(!(i instanceof ReferenceInstruction)||
+                   !((ReferenceInstruction)i).getReference().toString().endsWith("->"+key(m)))
+                    throw new IllegalStateException("Unexpected inherited call in "+key(m));
+            }
+        return new ImmutableMethod(m.getDefiningClass(),name,m.getParameters(),m.getReturnType(),
+                0x1002,Set.of(),m.getHiddenApiRestrictions(),m.getImplementation());
+    }
+    static ClassDef withObserved(ClassDef c,Map<String,Set<String>> expected){
+        String owner=c.getType(),original="bareSakugaOriginalObserved",sig;
+        if(owner.equals(PREF))sig="t(Lr4c;)V";
+        else if(owner.equals(TAB))sig="onAttachedToWindow()V";
+        else if(owner.equals(ADDRESS))sig="onFinishInflate()V";
+        else if(owner.equals(SLIDER))sig="onDraw("+CANVAS+")V";
+        else if(owner.equals(LOADING))sig="draw("+CANVAS+")V";
+        else throw new IllegalStateException("Not an observed native control "+owner);
+        int count=0;List<Method> methods=new ArrayList<>();
+        for(Method m:c.getMethods()){
+            if(!key(m).equals(sig)){methods.add(m);continue;}
+            methods.add(owner.equals(PREF)?renameOriginal(m,original):renameViewOriginal(m,original));
+            List<Instruction> ins;int regs;
+            if(owner.equals(PREF)){
+                regs=3;ins=List.of(
+                    new ImmutableInstruction3rc(Opcode.INVOKE_DIRECT_RANGE,1,2,method(owner,original,"V","Lr4c;")),
+                    new ImmutableInstruction22c(Opcode.IGET_OBJECT,0,2,ref("Lfsc;","q",VIEW)),
+                    new ImmutableInstruction3rc(Opcode.INVOKE_STATIC_RANGE,0,2,method(COMPONENT,"bindPreference","V",VIEW,"Ljava/lang/Object;")),
+                    new ImmutableInstruction10x(Opcode.RETURN_VOID));
+            }else if(owner.equals(TAB)||owner.equals(ADDRESS)){
+                regs=1;ins=List.of(
+                    new ImmutableInstruction3rc(Opcode.INVOKE_DIRECT_RANGE,0,1,method(owner,original,"V")),
+                    new ImmutableInstruction3rc(Opcode.INVOKE_STATIC_RANGE,0,1,method(COMPONENT,owner.equals(TAB)?"bindTab":"bindAddress","V",VIEW)),
+                    new ImmutableInstruction10x(Opcode.RETURN_VOID));
+            }else{
+                boolean progress=owner.equals(LOADING);
+                regs=5;ins=List.of(
+                    new ImmutableInstruction3rc(Opcode.INVOKE_DIRECT_RANGE,3,2,method(owner,original,"V",CANVAS)),
+                    new ImmutableInstruction12x(Opcode.MOVE_OBJECT,0,3),
+                    new ImmutableInstruction12x(Opcode.MOVE_OBJECT,1,4),
+                    new ImmutableInstruction22c(Opcode.IGET,2,3,ref(owner,progress?"x":"v","F")),
+                    progress?new ImmutableInstruction11n(Opcode.CONST_4,3,0):
+                        new ImmutableInstruction22c(Opcode.IGET_OBJECT,3,3,ref(owner,"r",RECTF)),
+                    new ImmutableInstruction11n(Opcode.CONST_4,4,progress?1:0),
+                    new ImmutableInstruction3rc(Opcode.INVOKE_STATIC_RANGE,0,5,method(COMPONENT,"drawTrack","V",VIEW,CANVAS,"F",RECTF,"Z")),
+                    new ImmutableInstruction10x(Opcode.RETURN_VOID));
+            }
+            methods.add(withBody(m,regs,ins));count++;
+        }
+        if(count!=1)throw new IllegalStateException("Expected exact component method "+owner+" "+sig);
+        addExpected(expected,owner,original+sig.substring(sig.indexOf('(')));
+        System.out.println("Patched component-specific real native "+owner+" "+sig);
+        return rewritten(c,methods);
+    }
+
     public static void main(String[] args) throws Exception {
         if(args.length!=4)throw new IllegalArgumentException("main.dex second.dex helper.dex output-dir");
         DexFile main=DexFileFactory.loadDexFile(args[0],null);
@@ -309,10 +390,12 @@ public final class PatchDex {
         DexPool p1=new DexPool(main.getOpcodes()),p2=new DexPool(second.getOpcodes());
         Set<String> moved=new HashSet<>();
         int appearanceCount=0,refreshCount=0,previewCount=0,bridgeCount=0;
+        Set<String> observed=new HashSet<>();
         for(ClassDef c:main.getClasses()) {
             if(c.getType().equals(APPEARANCE)){p2.internClass(withAppearance(c,expected));appearanceCount++;continue;}
             if(c.getType().equals(REFRESH)){p2.internClass(withRefresh(c,expected));refreshCount++;continue;}
             if(c.getType().equals(PREVIEW)){p2.internClass(withPreview(c,expected));previewCount++;continue;}
+            if(OBSERVED.contains(c.getType())){p2.internClass(withObserved(c,expected));observed.add(c.getType());continue;}
             if(!TARGETS.contains(c.getType())){p1.internClass(c);continue;}
             if(!template.getSuperclass().equals(c.getSuperclass()))throw new IllegalStateException("Target superclass mismatch: "+c.getType());
             if(!Collections.disjoint(expected.get(c.getType()),HOOKS))throw new IllegalStateException("Upstream hooks now exist");
@@ -331,8 +414,10 @@ public final class PatchDex {
             if(c.getType().equals(APPEARANCE)){p2.internClass(withAppearance(c,expected));appearanceCount++;}
             else if(c.getType().equals(REFRESH)){p2.internClass(withRefresh(c,expected));refreshCount++;}
             else if(c.getType().equals(PREVIEW)){p2.internClass(withPreview(c,expected));previewCount++;}
+            else if(OBSERVED.contains(c.getType())){p2.internClass(withObserved(c,expected));observed.add(c.getType());}
             else p2.internClass(c);
         }
+        if(!observed.equals(OBSERVED))throw new IllegalStateException("Missing native controls: "+observed);
         if(refreshCount!=1||previewCount!=1)throw new IllegalStateException("Expected exact refresh and preview classes");
         if(appearanceCount!=1)throw new IllegalStateException("Expected one Appearance class");
         int added=0;

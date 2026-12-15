@@ -64,7 +64,7 @@ jobs:
           mkdir -p work/stubs work/classes work/patcher work/helper work/dex
           find "$src/stubs" -name '*.java' -print0 | xargs -0 javac -source 8 -target 8 -classpath "$SDK_JAR" -d work/stubs
           (cd work/stubs && jar cf ../stubs.jar .)
-          javac -source 8 -target 8 -classpath "$SDK_JAR:work/stubs.jar" -d work/classes "$src/ChromeMotion.java" "$src/SakugaStyle.java" "$src/StylePicker.java" "$src/MotionMath.java" "$src/RefreshMotion.java" "$src/ToolbarBridge.java" "$src/ToolbarReorder.java" "$src/GlassOptics.java" "$src/BackdropGlass.java" "$src/SakugaLibrary.java" bare-sakuga-android/native-retrofit/HookTemplate.java
+          javac -source 8 -target 8 -classpath "$SDK_JAR:work/stubs.jar" -d work/classes "$src/ChromeMotion.java" "$src/SakugaStyle.java" "$src/StylePicker.java" "$src/MotionMath.java" "$src/RefreshMotion.java" "$src/ToolbarBridge.java" "$src/ToolbarReorder.java" "$src/GlassOptics.java" "$src/BackdropGlass.java" "$src/SakugaLibrary.java" "$src/ComponentMotion.java" bare-sakuga-android/native-retrofit/HookTemplate.java
           (cd work/classes && jar cf ../helper.jar .)
           "$SDK_TOOLS/d8" --min-api 29 --lib "$SDK_JAR" --classpath work/stubs.jar --output work/helper work/helper.jar
           javac -cp 'work/tools/*' -d work/patcher "$src/PatchDex.java"

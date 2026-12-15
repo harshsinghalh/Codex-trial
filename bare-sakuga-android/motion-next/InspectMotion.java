@@ -57,12 +57,13 @@ public final class InspectMotion {
                 preview=referencesSettings && referencesLayout;
             }
             boolean views=c.getType().contains("/bottombar/")||c.getType().endsWith("/ToolbarPhone;")||c.getType().endsWith("/LocationBarPhone;")||c.getType().endsWith("/UrlBar;");
-            if(!refresh&&!preview&&!views)continue;
+            boolean other=c.getType().equals("Lr4c;")||c.getType().equals("Landroidx/preference/Preference;")||c.getType().contains("TabGridView;")||c.getType().contains("TabListRecyclerView;")||c.getType().contains("TabSwitcherButton;")||c.getType().contains("ToolbarProgressBar;")||c.getType().contains("AppMenuItemView;")||c.getType().contains("UrlBar;")||c.getType().contains("BareToolbarSwipeSlider;");
+            if(!refresh&&!preview&&!views&&!other)continue;
             System.out.println("CLASS "+c.getType()+" extends "+c.getSuperclass()+" flags="+c.getAccessFlags()+" refresh="+refresh+" preview="+preview);
-            if(refresh||preview)for(Field f:c.getFields())System.out.println("  FIELD "+f.getName()+":"+f.getType()+" flags="+f.getAccessFlags());
+            if(other)for(Field f:c.getFields())System.out.println("  FIELD "+f.getName()+":"+f.getType()+" flags="+f.getAccessFlags());
             for(Method m:c.getMethods()){
                 String sig=key(m);
-                boolean body=refresh&&(sig.endsWith("(ZZ)V")||sig.endsWith("(F)V")||sig.endsWith("(Z)V")||sig.endsWith("()Z")||refers(m,"->offsetTopAndBottom(I)V")) || preview;
+                boolean body=other && (sig.contains("(Lr4c;)V")||sig.contains("onDraw(")||sig.contains("dispatchDraw(")||sig.contains("onTouchEvent(")||sig.contains("setProgress(")||sig.contains("setTabCount(")) || false&&(sig.endsWith("(ZZ)V")||sig.endsWith("(F)V")||sig.endsWith("(Z)V")||sig.endsWith("()Z")||refers(m,"->offsetTopAndBottom(I)V"));
                 detail(c,m,body);
             }
         }

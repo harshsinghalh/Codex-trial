@@ -35,3 +35,6 @@ for rel in \
   com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar; do
   fetch "$rel" "${central[@]}"
 done
+
+manifest="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/DEX-DEPS-SHA256.txt"
+(cd "$out" && sha256sum -c "$manifest")

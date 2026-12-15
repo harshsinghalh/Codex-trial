@@ -67,7 +67,7 @@ public final class StylePicker extends RadioGroup {
         new AlertDialog.Builder(c)
                 .setTitle("UI style")
                 .setView(body)
-                .setPositiveButton("Done", (dialog, which) -> {})
+                .setPositiveButton("Done", (android.content.DialogInterface.OnClickListener) null)
                 .show();
     }
 
@@ -89,7 +89,8 @@ public final class StylePicker extends RadioGroup {
         addView(glass,new RadioGroup.LayoutParams(0,-1,1));
         check(chosen?GLASS_ID:ORIGINAL_ID);
         updateColors();
-        setOnCheckedChangeListener((group,id)->{
+        setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+          @Override public void onCheckedChanged(RadioGroup group,int id) {
             if(id!=ORIGINAL_ID && id!=GLASS_ID) return;
             boolean next=id==GLASS_ID;
             if(next==chosen)return;
@@ -100,6 +101,7 @@ public final class StylePicker extends RadioGroup {
             updateColors();
             invalidate();
             if(changed!=null) changed.run();
+          }
         });
     }
 

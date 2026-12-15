@@ -65,8 +65,11 @@ public final class SakugaStyle {
             themedContext = c;
         }
         @Override public void u() {
-            StylePicker.show(themedContext, () ->
-                    O(label(themedContext) + " · Light and dark follow your existing theme"));
+            StylePicker.show(themedContext, new Runnable() {
+                @Override public void run() {
+                    O(label(themedContext) + " · Light and dark follow your existing theme");
+                }
+            });
         }
     }
 }

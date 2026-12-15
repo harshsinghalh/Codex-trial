@@ -46,14 +46,23 @@ public final class InspectMotion {
                 }
                 refresh=moves>=1&&anim>=2;
             }
-            boolean preview=c.getType().endsWith("/BareToolbarPreviewPreference;")||c.getType().endsWith("/BareToolbarSettingsFragment;");
+            boolean preview=c.getType().endsWith("/BareToolbarPreviewPreference;")||c.getType().endsWith("/BareToolbarSettingsFragment;")||Set.of("Ljb1;","Lnb1;","Ltb1;").contains(c.getType());
+            if(!preview) {
+                // Locate the original assign/swap callback by actual references to both settings and layout resolution.
+                boolean referencesSettings=false,referencesLayout=false;
+                for(Method m:c.getMethods()){
+                    referencesSettings |= refers(m,"BareToolbarSettingsFragment;");
+                    referencesLayout |= refers(m,"Ljb1;");
+                }
+                preview=referencesSettings && referencesLayout;
+            }
             boolean views=c.getType().contains("/bottombar/")||c.getType().endsWith("/ToolbarPhone;")||c.getType().endsWith("/LocationBarPhone;")||c.getType().endsWith("/UrlBar;");
             if(!refresh&&!preview&&!views)continue;
             System.out.println("CLASS "+c.getType()+" extends "+c.getSuperclass()+" flags="+c.getAccessFlags()+" refresh="+refresh+" preview="+preview);
             if(refresh||preview)for(Field f:c.getFields())System.out.println("  FIELD "+f.getName()+":"+f.getType()+" flags="+f.getAccessFlags());
             for(Method m:c.getMethods()){
                 String sig=key(m);
-                boolean body=refresh&&(sig.endsWith("(ZZ)V")||sig.endsWith("(F)V")||sig.endsWith("(Z)V")||sig.endsWith("()Z")||refers(m,"->offsetTopAndBottom(I)V")) || preview && sig.contains("(Landroid/view/View;)V");
+                boolean body=refresh&&(sig.endsWith("(ZZ)V")||sig.endsWith("(F)V")||sig.endsWith("(Z)V")||sig.endsWith("()Z")||refers(m,"->offsetTopAndBottom(I)V")) || preview;
                 detail(c,m,body);
             }
         }

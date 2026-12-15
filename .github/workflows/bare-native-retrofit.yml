@@ -27,8 +27,8 @@ jobs:
           mkdir -p work/input work/apks work/tools
           curl -fL --retry 3 -o work/input/Bare.apk https://github.com/BareBrowser/bare-browser/releases/download/v2.0.10/Bare-2.0.10-arm64-v8a.apk
           echo '4108fe2788a79933ee21b504c4b3515f8fd7d3302f809384ea4114966f27ed6b  work/input/Bare.apk' | sha256sum -c
-          curl -fL --retry 3 -o work/tools/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar
-          echo '66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  work/tools/apktool.jar' | sha256sum -c
+          mvn -B -q -f bare-sakuga-android/native-retrofit/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime -DoutputDirectory="$PWD/work/tools"
+          ls -lh work/tools
           unzip -j work/input/Bare.apk classes.dex classes2.dex -d work/input
           echo '3a081627370dd0cb7551d0efd9f723e5e6571ec582b40f4d564e57b11d62a3da  work/input/classes.dex' | sha256sum -c
           echo '790972f2188abf217f12a9ba1430ea2602297ea199c622a353bb2db33dc4a396  work/input/classes2.dex' | sha256sum -c
@@ -44,7 +44,7 @@ jobs:
           "$SDK_TOOLS/apksigner" verify --print-certs work/input/Bare.apk | tee work/original-signer.txt
           grep -qi 'ae2a0e7fb7a132ec517d26a8e7c83d275e83747b0a777d4a42225b1d343271a0' work/original-signer.txt
           mkdir -p work/patcher
-          javac -cp work/tools/apktool.jar -d work/patcher bare-sakuga-android/native-retrofit/PatchDex.java
+          javac -cp 'work/tools/*' -d work/patcher bare-sakuga-android/native-retrofit/PatchDex.java
       - name: Compile and graft two real native toolbar variants
         run: |
           set -euo pipefail
@@ -60,7 +60,7 @@ jobs:
             javac -source 8 -target 8 -classpath "$SDK_JAR" -d "$dir/classes" "$dir"/src/*.java
             (cd "$dir/classes" && jar cf ../helper.jar .)
             "$SDK_TOOLS/d8" --min-api 29 --lib "$SDK_JAR" --output "$dir/helper" "$dir/helper.jar"
-            java -Xmx4g -cp "work/tools/apktool.jar:work/patcher" PatchDex work/input/classes.dex work/input/classes2.dex "$dir/helper/classes.dex" "$dir/dex"
+            java -Xmx4g -cp "work/tools/*:work/patcher" PatchDex work/input/classes.dex work/input/classes2.dex "$dir/helper/classes.dex" "$dir/dex"
             python3 "$source/repack.py" work/input/Bare.apk "$dir/dex" "$dir/unsigned.apk"
           done
       - name: Align, sign, and verify both experimental APKs

@@ -28,10 +28,11 @@ jobs:
       - name: Install Android platform using runner SDK
         run: |
           echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
-          command -v sdkmanager
-          sdkmanager --version
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
-          yes | sdkmanager --licenses >/dev/null || true
+          SDKMANAGER=$(find "${ANDROID_HOME}" -type f -name sdkmanager -print -quit)
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" --version
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4

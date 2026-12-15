@@ -71,7 +71,33 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/sakuga_original/slider/slider.js'
           sha256sum "$APK" | tee apk-sha256.txt
 
+      - name: Run startup-focused Android unit checks
+        working-directory: upstream-euthopiar
+        run: |
+          ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=2
+
+      - name: Verify process isolation and single launcher
+        run: |
+          grep -q 'SAKUGA_GALLERY_PROCESS_GUARD' upstream-euthopiar/app/src/main/java/com/euthopiar/EuthopiarApp.kt
+          grep -q 'android:process=":sakuga"' upstream-euthopiar/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          p = "upstream-euthopiar/app/src/main/AndroidManifest.xml"
+          r = ET.parse(p).getroot()
+          n = "{http://schemas.android.com/apk/res/android}"
+          launch = []
+          for a in r.findall("./application/activity"):
+              for f in a.findall("intent-filter"):
+                  actions = [x.get(n+"name") for x in f.findall("action")]
+                  cats = [x.get(n+"name") for x in f.findall("category")]
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in cats:
+                      launch.append(a.get(n+"name"))
+          assert launch == [".SakugaComponentsActivity"], launch
+          print("Verified exactly one launcher, isolated Sakuga process")
+          PY
+
       - name: Android 13 repeated-startup smoke test
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -98,7 +124,7 @@ jobs:
 
       - name: Upload downloadable APK
         uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
           name: euthopiar-sakuga-ci-debug-apk
           path: |

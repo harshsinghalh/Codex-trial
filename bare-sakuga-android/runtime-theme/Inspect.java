@@ -17,7 +17,7 @@ public final class Inspect {
       for(Method m:c.getMethods()){
         String k=m.getName()+"("+String.join("",m.getParameterTypes())+")"+m.getReturnType();
         System.out.println("  METHOD "+k+" flags="+m.getAccessFlags()+" registers="+(m.getImplementation()==null?"none":m.getImplementation().getRegisterCount()));
-        if(name.contains("AppearanceSettingsFragment;") && m.getImplementation()!=null && (m.getName().equals("onStart") || m.getName().equals("onCreatePreferences")||m.getName().equals("onCreateView")))for(Instruction ins:m.getImplementation().getInstructions())if(ins instanceof ReferenceInstruction)System.out.println("    "+ins.getOpcode()+" "+((ReferenceInstruction)ins).getReference());
+        if(m.getImplementation()!=null && ((name.contains("AppearanceSettingsFragment;") && m.getName().equals("M1")) || (name.equals("Landroidx/preference/Preference;") && Set.of("R","O","u","I","J","D","M","C").contains(m.getName())) || (name.equals("La4c;") && Set.of("X","c0","b0","Y").contains(m.getName())) || (name.equals("Lx3c;") && m.getName().equals("K1"))))for(Instruction ins:m.getImplementation().getInstructions())if(ins instanceof ReferenceInstruction)System.out.println("    "+ins.getOpcode()+" "+((ReferenceInstruction)ins).getReference());
       }
     }
   }

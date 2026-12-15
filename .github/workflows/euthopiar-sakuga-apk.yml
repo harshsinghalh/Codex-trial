@@ -71,6 +71,31 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/sakuga_original/slider/slider.js'
           sha256sum "$APK" | tee apk-sha256.txt
 
+      - name: Android 13 repeated-startup smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_3a
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          disk-size: 4096M
+          emulator-options: -no-snapshot -no-boot-anim -noaudio -camera-back none -no-window -gpu swiftshader_indirect
+          disable-animations: true
+          script: |
+            bash scripts/smoke_android13.sh
+
+      - name: Upload startup crash diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: euthopiar-sakuga-android13-diagnostics
+          path: startup-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload downloadable APK
         uses: actions/upload-artifact@v4
         if: success()

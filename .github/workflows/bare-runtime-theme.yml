@@ -28,7 +28,7 @@ jobs:
           mkdir -p work/input work/apks work/tools
           curl -fL --retry 3 -o work/input/Bare.apk https://github.com/BareBrowser/bare-browser/releases/download/v2.0.10/Bare-2.0.10-arm64-v8a.apk
           echo '4108fe2788a79933ee21b504c4b3515f8fd7d3302f809384ea4114966f27ed6b  work/input/Bare.apk' | sha256sum -c
-          mvn -B -q -f bare-sakuga-android/native-retrofit/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime -DoutputDirectory="$PWD/work/tools"
+          bash bare-sakuga-android/runtime-theme/fetch-dex-deps.sh work/tools
           unzip -j work/input/Bare.apk classes.dex classes2.dex -d work/input
           echo '3a081627370dd0cb7551d0efd9f723e5e6571ec582b40f4d564e57b11d62a3da  work/input/classes.dex' | sha256sum -c
           echo '790972f2188abf217f12a9ba1430ea2602297ea199c622a353bb2db33dc4a396  work/input/classes2.dex' | sha256sum -c

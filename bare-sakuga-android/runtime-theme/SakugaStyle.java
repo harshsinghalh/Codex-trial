@@ -52,10 +52,24 @@ public final class SakugaStyle {
             row.R("UI style");
             row.O(label(c) + " · Light and dark follow your existing theme");
             screen.X(row);
+            if(screen.Y("bare_sakuga_motion_library")==null){
+                LibraryPreference library=new LibraryPreference(c);
+                library.I("bare_sakuga_motion_library");
+                library.J(-99);
+                library.R("Sakuga motion library");
+                library.O("30 original interactive component previews · offline");
+                screen.X(library);
+            }
         } catch (RuntimeException | LinkageError e) {
             // A preference problem should never prevent the original settings from opening.
             Log.e("BareSakuga", "Unable to install pinned appearance preference", e);
         }
+    }
+
+    private static final class LibraryPreference extends Preference {
+        private final Context themedContext;
+        LibraryPreference(Context c){super(c,null);themedContext=c;}
+        @Override public void u(){SakugaLibrary.show(themedContext);}
     }
 
     private static final class StylePreference extends Preference {

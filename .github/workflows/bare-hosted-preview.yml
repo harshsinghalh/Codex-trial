@@ -1,0 +1,107 @@
+name: Build unofficial Bare binary-preview APKs (not native UI port)
+on:
+  push:
+    branches: [bare-sakuga-android-build]
+    paths:
+      - '.github/workflows/bare-hosted-preview.yml'
+      - 'bare-sakuga-android/hosted-preview-builder.tar.gz'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  previews:
+    name: Build 2 arm64 test APKs from verified Bare binary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify and unpack experimental resource reskin builder
+        run: |
+          set -euo pipefail
+          echo '46835f814dff5de36b24457b2dafc8a56a68d9f411157907c4fdc5f39fc325dd  bare-sakuga-android/hosted-preview-builder.tar.gz' | sha256sum -c
+          mkdir -p work/builder
+          tar -xzf bare-sakuga-android/hosted-preview-builder.tar.gz -C work/builder
+          python3 -m pip install --disable-pip-version-check pillow==11.3.0
+          python3 -m unittest discover -v -s work/builder -p 'test_*.py'
+      - name: Download and verify unmodified official Bare Chromium binary
+        working-directory: work
+        run: |
+          set -euo pipefail
+          base='https://github.com/BareBrowser/bare-browser/releases/download/v2.0.10'
+          curl -fL --retry 3 --retry-delay 3 -o Bare-2.0.10-arm64-v8a.apk "$base/Bare-2.0.10-arm64-v8a.apk"
+          curl -fL --retry 3 --retry-delay 3 -o SHA256SUMS.txt "$base/SHA256SUMS.txt"
+          sha256sum -c SHA256SUMS.txt --ignore-missing
+          echo '4108fe2788a79933ee21b504c4b3515f8fd7d3302f809384ea4114966f27ed6b  Bare-2.0.10-arm64-v8a.apk' | sha256sum -c
+      - name: Identify compiled native Android launcher graphics and make both variants
+        run: |
+          set -euo pipefail
+          TOOLS_DIR="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$TOOLS_DIR/aapt2"
+          test -x "$TOOLS_DIR/zipalign"
+          test -x "$TOOLS_DIR/apksigner"
+          echo "ANDROID_TOOLS_DIR=$TOOLS_DIR" >> "$GITHUB_ENV"
+          "$TOOLS_DIR/aapt2" dump resources work/Bare-2.0.10-arm64-v8a.apk > work/resources.txt
+          python3 work/builder/build_previews.py --source work/Bare-2.0.10-arm64-v8a.apk --resource-dump work/resources.txt --out work/unsigned
+      - name: Independently sign Glass and Sakuga previews (not official Bare signing)
+        run: |
+          set -euo pipefail
+          mkdir -p work/apks
+          keytool -genkeypair -noprompt -keyalg RSA -keysize 3072 -validity 365 -alias preview -keystore work/dev-preview.jks -storetype PKCS12 -storepass 'temporary-preview-only' -keypass 'temporary-preview-only' -dname 'CN=Bare Sakuga Experimental Preview, O=Independent Test Build'
+          for variant in glass sakuga; do
+            "$ANDROID_TOOLS_DIR/zipalign" -f -P 16 4 "work/unsigned/Bare-Sakuga-${variant}-UNSIGNED.apk" "work/unsigned/Bare-Sakuga-${variant}-ALIGNED.apk"
+            "$ANDROID_TOOLS_DIR/apksigner" sign --ks work/dev-preview.jks --ks-key-alias preview --ks-pass pass:temporary-preview-only --key-pass pass:temporary-preview-only --out "work/apks/Bare-Sakuga-${variant}-arm64-UNOFFICIAL-PREVIEW.apk" "work/unsigned/Bare-Sakuga-${variant}-ALIGNED.apk"
+            "$ANDROID_TOOLS_DIR/apksigner" verify --verbose --print-certs "work/apks/Bare-Sakuga-${variant}-arm64-UNOFFICIAL-PREVIEW.apk"
+            "$ANDROID_TOOLS_DIR/zipalign" -c -P 16 4 "work/apks/Bare-Sakuga-${variant}-arm64-UNOFFICIAL-PREVIEW.apk"
+          done
+      - name: Verify unchanged Chromium code and different artwork
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile, pathlib
+          base=pathlib.Path('work/Bare-2.0.10-arm64-v8a.apk')
+          variants=[pathlib.Path(f'work/apks/Bare-Sakuga-{v}-arm64-UNOFFICIAL-PREVIEW.apk') for v in ('glass','sakuga')]
+          with zipfile.ZipFile(base) as src, zipfile.ZipFile(variants[0]) as a, zipfile.ZipFile(variants[1]) as b:
+              baseline={x.filename:x for x in src.infolist() if x.filename.endswith('.dex') or x.filename.startswith('lib/arm64-v8a/')}
+              assert baseline, 'No Chromium code in original Bare'
+              for n,info in baseline.items():
+                  for dst in (a,b):
+                      saved=dst.getinfo(n)
+                      assert (saved.CRC,saved.file_size)==(info.CRC,info.file_size), f'Native code changed: {n}'
+              assert a.read('AndroidManifest.xml')==src.read('AndroidManifest.xml')==b.read('AndroidManifest.xml')
+              assert a.read('assets/bare_sakuga_preview.txt')!=b.read('assets/bare_sakuga_preview.txt')
+              assert a.read('res/cH')!=b.read('res/cH'), 'Icon variants identical'
+              print('PASS: original Bare Chromium ARM64 libraries, dex, and manifest preserved in both signed APKs')
+          PY
+          for v in glass sakuga; do
+            "$ANDROID_TOOLS_DIR/aapt2" dump badging "work/apks/Bare-Sakuga-${v}-arm64-UNOFFICIAL-PREVIEW.apk" | grep -m1 "package: name='org.barebrowser'"
+          done
+          (cd work/apks && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh work/apks/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bare-Sakuga-Glass-ARM64-UNOFFICIAL-BINARY-PREVIEW
+          path: work/apks/Bare-Sakuga-glass-arm64-UNOFFICIAL-PREVIEW.apk
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bare-Original-Sakuga-ARM64-UNOFFICIAL-BINARY-PREVIEW
+          path: work/apks/Bare-Sakuga-sakuga-arm64-UNOFFICIAL-PREVIEW.apk
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bare-Sakuga-Binary-Preview-checksums
+          path: work/apks/SHA256SUMS.txt
+          retention-days: 3
+          if-no-files-found: warn

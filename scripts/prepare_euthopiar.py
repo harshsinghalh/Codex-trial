@@ -55,9 +55,11 @@ class SakugaComponentsActivity : Activity() {
             setBackgroundColor(Color.rgb(245, 243, 252))
         }
         val back = Button(this).apply {
-            text = "Back"
-            setOnClickListener { finish() }
-            contentDescription = "Return to Euthopiar"
+            text = "Open Euthopiar"
+            setOnClickListener {
+                startActivity(android.content.Intent().setClassName(packageName, "com.euthopiar.MainActivity"))
+            }
+            contentDescription = "Open Euthopiar player and library"
         }
         val title = TextView(this).apply {
             text = "Sakuga UI Components"
@@ -129,7 +131,22 @@ class SakugaComponentsActivity : Activity() {
     assert "</application>" in xml
     if "SakugaComponentsActivity" not in xml:
         xml = xml.replace("</application>", insert + "    </application>")
-    manifest.write_text(xml, encoding="utf-8")
+    # Only the gallery is the default launcher; original Euthopiar remains
+    # accessible via the explicit Open Euthopiar button.
+    import xml.etree.ElementTree as ET
+    ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+    root = ET.fromstring(xml)
+    ns = "{http://schemas.android.com/apk/res/android}"
+    for activity_node in root.findall("./application/activity"):
+        if activity_node.get(ns + "name") != ".MainActivity":
+            continue
+        for intent_filter in list(activity_node.findall("intent-filter")):
+            actions = [item.get(ns + "name") for item in intent_filter.findall("action")]
+            categories = [item.get(ns + "name") for item in intent_filter.findall("category")]
+            if ("android.intent.action.MAIN" in actions
+                    and "android.intent.category.LAUNCHER" in categories):
+                activity_node.remove(intent_filter)
+    manifest.write_text(ET.tostring(root, encoding="unicode"), encoding="utf-8")
 
     # The gallery runs in its own process, so heavy provider and media startup
     # is intentionally skipped there while remaining intact for MainActivity.

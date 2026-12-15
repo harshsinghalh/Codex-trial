@@ -1,0 +1,49 @@
+name: Test dual-style Bare APK on Android 13 emulator
+on:
+  push:
+    branches: [bare-sakuga-android-build]
+    paths:
+      - '.github/workflows/bare-dual-style-smoke.yml'
+      - 'bare-sakuga-android/device-tests/dual_style_smoke.py'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact build artifact after successful signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run watch 49602010694 --repo "$GITHUB_REPOSITORY" --exit-status --interval 15
+          mkdir -p work/experimental work/baseline
+          gh run download 49602010694 --repo "$GITHUB_REPOSITORY" -n Bare-Sakuga-Dual-Style-ARM64-EXPERIMENTAL -D work/experimental
+          gh run download 49602010694 --repo "$GITHUB_REPOSITORY" -n Bare-dual-style-checksum -D work/experimental
+          (cd work/experimental && sha256sum -c SHA256SUMS.txt)
+          curl -fL --retry 3 -o work/baseline/Bare.apk https://github.com/BareBrowser/bare-browser/releases/download/v2.0.10/Bare-2.0.10-arm64-v8a.apk
+          echo '4108fe2788a79933ee21b504c4b3515f8fd7d3302f809384ea4114966f27ed6b  work/baseline/Bare.apk' | sha256sum -c
+      - name: Enable emulator hardware acceleration
+        run: |
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: false
+          script: python3 bare-sakuga-android/device-tests/dual_style_smoke.py work/baseline/Bare.apk work/experimental/Bare-Sakuga-Dual-Style-ARM64-EXPERIMENTAL.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bare-dual-style-API33-runtime-diagnostics
+          path: device-report/
+          retention-days: 7
+          if-no-files-found: warn

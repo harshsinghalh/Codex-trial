@@ -1,9 +1,15 @@
-# Single APK runtime UI style - experimental integration
+# Single-APK runtime style + native motion (experimental)
 
-Target: official SHA256-pinned Bare Browser 2.0.10 ARM64, preserving the Chromium engine and existing browser actions. A real native preference is inserted into Settings > Appearance > UI style. Choices: Original Sakuga and Liquid Glass Sakuga. The existing Bare light/dark/system setting is independent. Choice persists in an app-private SharedPreferences file and invalidates live native toolbar views. This is one package, not two variants.
+One independently signed ARM64 Bare Browser 2.0.10 binary retrofit. The browser engine, manifest and all non-DEX/non-signature entries remain identical to the SHA-256-pinned official release.
 
-The native segmented selector follows the pinned Sakuga segmented source's launch/72ms dash/172ms brake/375ms lock choreography. The existing native bottom toolbar and menu receive the same bounded press/release effects in both styles. No new permissions, network endpoint, WebView, or replacement browser.
+- Settings > Appearance > UI style selects Original Sakuga or Liquid Glass Sakuga, independently of light/dark appearance.
+- Both share native toolbar anticipation, squash and rebound plus the animated segmented choice.
+- The real SwipeRefreshLayout receives a single-contour narrowing waist during a physical pull, plus tapered liquid jets and droplets only after Bare's accepted refresh transition. Original reload and page movement remain authoritative.
+- Long-press configurable buttons in Settings > Appearance > Address bar & toolbar preview, then drag onto another configurable button. Full layout slots 0, 1 and 3; minimal layout slots 0 and 3. Original tap-to-assign remains available. Target brackets, lifted drag shadow, and short mecha-lock landing. Uses the exact validated Bare action/key/write APIs and invalidates Bare's layout cache. Fixed menu, new-tab, address shortcut and hidden/unavailable views are excluded.
+- Bounded effects, cached paths and paints, no idle animation requests, reduced-motion support.
 
-Source reference: https://github.com/finktheartist/sakuga-vfx/tree/7528b254aad27dbb60273ad37961457139da6680 (MIT, Justin Finkelman). Native translation is not the complete original JS rendering. No claim of full 30-component coverage, true sampled refraction, complete ground-up browser chrome, or device-verified frame times. The full Chromium source-build route remains separate.
+The source is a focused native retrofit, **not** a full ground-up Chromium build or original 30-component Sakuga port. Glass is a translucent optical material, not true backdrop refraction. Only applicable implemented controls animate; tab management, all settings components, and full motion coverage remain unfinished. No claim of device-proven performance. Physical ColorOS 13 testing is still outstanding. The API 33 emulator lacked ARM translation; the API 35 translated emulator failed to launch even official Bare, so neither established a full browser runtime verdict.
 
-Both runtime modes use the official browser package ID org.barebrowser and an independent development certificate. This experimental build cannot update official Bare or previous separately signed test APKs. Do not uninstall official Bare without backing up data. Use a separate test device. ColorOS 13 startup/browsing must still be physically tested.
+Official package ID is preserved, with an independent ephemeral development certificate. Cannot update official Bare or earlier independently signed builds. Do not uninstall official Bare without backing up browser data. Use an isolated test device/profile.
+
+Original Sakuga MIT source: https://github.com/finktheartist/sakuga-vfx/tree/7528b254aad27dbb60273ad37961457139da6680 . License in SAKUGA-LICENSE.txt. Bare source: https://github.com/BareBrowser/bare-browser/tree/v2.0.10 .

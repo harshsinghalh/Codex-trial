@@ -33,11 +33,12 @@ public final class ToolbarReorder {
         final View root, source;
         final int from;
         final float alpha;
+        final boolean activated;
         boolean committed, finished;
         Session(View root,View source,int from){
-            this.root=root;this.source=source;this.from=from;alpha=source.getAlpha();
+            this.root=root;this.source=source;this.from=from;alpha=source.getAlpha();activated=source.isActivated();
         }
-        void finish(){if(!finished){finished=true;source.setAlpha(alpha);source.setActivated(false);}}
+        void finish(){if(!finished){finished=true;source.setAlpha(alpha);source.setActivated(activated);}}
     }
     private static boolean visible(View child,View root){
         for(View v=child;v!=null;){
@@ -117,8 +118,10 @@ public final class ToolbarReorder {
                             ToolbarBridge.writeSwap(moved,dest,displaced,source);
                             s.committed=true;s.finish();
                             root.post(new Runnable(){@Override public void run(){
-                                owner.X(root);
-                                if(target.isAttachedToWindow())land(root,target);
+                                if(owner.g0==root && root.isAttachedToWindow()){
+                                    owner.X(root);
+                                    if(target.isAttachedToWindow())land(root,target);
+                                }
                             }});
                             return true;
                         }catch(RuntimeException|LinkageError e){Log.e("BareSakuga","Native toolbar swap failed",e);return false;}

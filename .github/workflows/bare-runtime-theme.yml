@@ -1,4 +1,4 @@
-name: Bare dual runtime style APK (experimental)
+name: Bare dual-style native motion APK (experimental)
 on:
   push:
     branches: [bare-sakuga-android-build]
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    name: Build one switchable native toolbar APK
+    name: Build one switchable native motion APK
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -39,14 +39,19 @@ jobs:
           grep -qi 'ae2a0e7fb7a132ec517d26a8e7c83d275e83747b0a777d4a42225b1d343271a0' work/original-signer.txt
           echo "SDK_TOOLS=$SDK_TOOLS" >> "$GITHUB_ENV"
           echo "SDK_JAR=$SDK_JAR" >> "$GITHUB_ENV"
-      - name: Compile actual native selector, theme persistence and motion
+      - name: Run native motion contract checks
+        run: |
+          mkdir -p work/unit
+          javac -d work/unit bare-sakuga-android/runtime-theme/MotionMath.java bare-sakuga-android/runtime-theme/tests/MotionMathTest.java
+          java -cp work/unit dev.baresakuga.nativechrome.MotionMathTest
+      - name: Compile actual native selector, refresh and toolbar reorder
         run: |
           set -euo pipefail
           src=bare-sakuga-android/runtime-theme
           mkdir -p work/stubs work/classes work/patcher work/helper work/dex
           find "$src/stubs" -name '*.java' -print0 | xargs -0 javac -source 8 -target 8 -classpath "$SDK_JAR" -d work/stubs
           (cd work/stubs && jar cf ../stubs.jar .)
-          javac -source 8 -target 8 -classpath "$SDK_JAR:work/stubs.jar" -d work/classes "$src/ChromeMotion.java" "$src/SakugaStyle.java" "$src/StylePicker.java" bare-sakuga-android/native-retrofit/HookTemplate.java
+          javac -source 8 -target 8 -classpath "$SDK_JAR:work/stubs.jar" -d work/classes "$src/ChromeMotion.java" "$src/SakugaStyle.java" "$src/StylePicker.java" "$src/MotionMath.java" "$src/RefreshMotion.java" "$src/ToolbarBridge.java" "$src/ToolbarReorder.java" bare-sakuga-android/native-retrofit/HookTemplate.java
           (cd work/classes && jar cf ../helper.jar .)
           "$SDK_TOOLS/d8" --min-api 29 --lib "$SDK_JAR" --classpath work/stubs.jar --output work/helper work/helper.jar
           javac -cp 'work/tools/*' -d work/patcher "$src/PatchDex.java"
@@ -57,7 +62,7 @@ jobs:
           set -euo pipefail
           keytool -genkeypair -noprompt -keyalg RSA -keysize 3072 -validity 365 -alias dev -keystore work/experimental.jks -storetype PKCS12 -storepass temporary-only -keypass temporary-only -dname 'CN=Bare Sakuga Runtime Style Experimental'
           "$SDK_TOOLS/zipalign" -f -P 16 4 work/unsigned.apk work/aligned.apk
-          out=work/apks/Bare-Sakuga-Dual-Style-ARM64-EXPERIMENTAL.apk
+          out=work/apks/Bare-Sakuga-Dual-Motion-ARM64-EXPERIMENTAL.apk
           "$SDK_TOOLS/apksigner" sign --ks work/experimental.jks --ks-key-alias dev --ks-pass pass:temporary-only --key-pass pass:temporary-only --v3-signing-enabled true --out "$out" work/aligned.apk
           "$SDK_TOOLS/apksigner" verify --verbose --print-certs "$out"
           "$SDK_TOOLS/apksigner" verify --min-sdk-version 33 --max-sdk-version 33 "$out"
@@ -68,14 +73,14 @@ jobs:
           cat work/apks/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Bare-Sakuga-Dual-Style-ARM64-EXPERIMENTAL
-          path: work/apks/Bare-Sakuga-Dual-Style-ARM64-EXPERIMENTAL.apk
+          name: Bare-Sakuga-Dual-Motion-ARM64-EXPERIMENTAL
+          path: work/apks/Bare-Sakuga-Dual-Motion-ARM64-EXPERIMENTAL.apk
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Bare-dual-style-checksum
+          name: Bare-dual-motion-checksum
           path: work/apks/SHA256SUMS.txt
           retention-days: 7
           if-no-files-found: error

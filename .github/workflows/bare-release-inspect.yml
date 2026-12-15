@@ -1,0 +1,42 @@
+name: Inspect upstream Bare APK resources for safe dual-preview builds
+on:
+  push:
+    branches: [bare-sakuga-android-build]
+    paths:
+      - '.github/workflows/bare-release-inspect.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Download official Bare APK and verify upstream SHA256
+        run: |
+          set -euo pipefail
+          base='https://github.com/BareBrowser/bare-browser/releases/download/v2.0.10'
+          curl --fail --location --retry 3 --retry-delay 3 -o Bare-2.0.10-arm64-v8a.apk "$base/Bare-2.0.10-arm64-v8a.apk"
+          curl --fail --location --retry 3 --retry-delay 3 -o SHA256SUMS.txt "$base/SHA256SUMS.txt"
+          sha256sum -c SHA256SUMS.txt --ignore-missing
+          sha256sum Bare-2.0.10-arm64-v8a.apk
+          ls -lh Bare-2.0.10-arm64-v8a.apk
+      - name: Inspect APK resource names and Android build tools
+        run: |
+          set -euo pipefail
+          find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1 | xargs -I{} sh -c '{} dump resources Bare-2.0.10-arm64-v8a.apk > resource-dump.txt'
+          echo '--- Resolved themes, icon resources, toolbar graphics ---'
+          grep -iE -A 7 'mipmap/bare_icon|drawable/bare|color/bare|color/toolbar|drawable/ic_launcher|mipmap/ic_launcher|style/Bare' resource-dump.txt | head -n 260 || true
+          echo '--- PNG and webp resources ---'
+          unzip -Z1 Bare-2.0.10-arm64-v8a.apk | grep -Ei '^res/.*(png|webp)$' | head -n 90 || true
+          echo '--- Manifest badge ---'
+          find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1 | xargs -I{} sh -c '{} dump badging Bare-2.0.10-arm64-v8a.apk | head -n 30'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bare-2.0.10-APK-resource-inspection
+          path: |
+            SHA256SUMS.txt
+            resource-dump.txt
+          if-no-files-found: warn
+          retention-days: 3

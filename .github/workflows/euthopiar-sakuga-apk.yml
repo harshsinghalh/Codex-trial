@@ -96,8 +96,41 @@ jobs:
           print("Verified exactly one launcher, isolated Sakuga process")
           PY
 
+      - name: Upload downloadable APK
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: euthopiar-sakuga-ci-debug-apk
+          path: |
+            upstream-euthopiar/app/build/outputs/apk/debug/*.apk
+            apk-sha256.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  android13-smoke:
+    name: Android 13 cold-start x6 (Intel macOS)
+    needs: build-apk
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - name: Checkout staging automation
+        uses: actions/checkout@v4
+
+      - name: Download debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: euthopiar-sakuga-ci-debug-apk
+          path: incoming-apk
+
+      - name: Inspect SDK tools
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-unset}"
+          command -v adb || true
+          command -v sdkmanager || true
+          ls -la "${ANDROID_HOME:-/Users/runner/Library/Android/sdk}" || true
+
       - name: Android 13 repeated-startup smoke test
-        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -120,15 +153,4 @@ jobs:
           name: euthopiar-sakuga-android13-diagnostics
           path: startup-diagnostics/
           if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Upload downloadable APK
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: euthopiar-sakuga-ci-debug-apk
-          path: |
-            upstream-euthopiar/app/build/outputs/apk/debug/*.apk
-            apk-sha256.txt
-          if-no-files-found: error
           retention-days: 7

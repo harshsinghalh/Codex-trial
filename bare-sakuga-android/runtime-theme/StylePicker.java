@@ -41,6 +41,8 @@ public final class StylePicker extends RadioGroup {
     private long launched = -2000;
     private Shader glassShader;
     private int shaderW, shaderH;
+    private static final int[] GHOST_LIGHT={0xFFE3E0FF,0xFFC5C0FF,0xFFB6ACF3};
+    private static final int[] GHOST_DARK={0xFF4D456F,0xFF62588D,0xFF70649B};
     private static final int ORIGINAL_ID = 0x00c02001, GLASS_ID = 0x00c02002;
 
     static void show(Context c, Runnable changed) {
@@ -116,8 +118,9 @@ public final class StylePicker extends RadioGroup {
     }
 
     private void updateColors() {
-        original.setTextColor(chosen?(dark?0xFFF2F0FC:0xFF211C40):0xFFFFFFFF);
-        glass.setTextColor(chosen?0xFFFFFFFF:(dark?0xFFF2F0FC:0xFF211C40));
+        int color=dark?0xFFF2F0FC:0xFF211C40;
+        original.setTextColor(color);
+        glass.setTextColor(color);
     }
 
     private void capsule(Canvas c,float cx,float cy,float w,float h,int color,float tilt,boolean selected) {
@@ -126,7 +129,7 @@ public final class StylePicker extends RadioGroup {
             if(glassShader==null || shaderW!=getWidth() || shaderH!=getHeight()) {
                 shaderW=getWidth();shaderH=getHeight();
                 glassShader=new LinearGradient(0,0,getWidth(),getHeight(),
-                        dark?0xFF7772B2:0xFF7168AC,dark?0xFF35314D:0xFF4A427D,Shader.TileMode.CLAMP);
+                        dark?0xFF615B8F:0xFFFDFDFF,dark?0xFF35314D:0xFFD2CEF3,Shader.TileMode.CLAMP);
             }
             paint.setShader(glassShader);
         }
@@ -163,40 +166,35 @@ public final class StylePicker extends RadioGroup {
         long elapsed=SystemClock.uptimeMillis()-launched;
         boolean moving=ValueAnimator.areAnimatorsEnabled() && elapsed>=0 && elapsed<620;
         if(!moving) {
-            capsule(c,end,cy,w,h,0xFF40376F,0,true);
+            capsule(c,end,cy,w,h,(dark?0xFF454067:0xFFD4CAF7),0,true);
         } else if(elapsed<72) {
             float t=elapsed/72f;
-            capsule(c,from+dir*(end-from)*dir*.22f*t,cy,w*(1+.16f*t),h*(1-.18f*t),0xFF40376F,0,true);
+            capsule(c,from+(end-from)*.22f*t,cy,w*(1+.16f*t),h*(1-.18f*t),(dark?0xFF454067:0xFFD4CAF7),0,true);
             paint.setColor(0xFFE4DEFF);
             c.drawCircle(from-dir*w*.38f,cy+9*d,4*d*(1-t),paint);
             c.drawCircle(from-dir*w*.38f,cy-9*d,4*d*(1-t),paint);
         } else if(elapsed<172) {
             float t=(elapsed-72)/100f;
             float shrink=1-Math.max(0,t-.72f)/.28f;
-            int[] colors={0xFFE3E0FF,0xFFC5C0FF,0xFF9892F7};
+            int[] colors=dark?GHOST_DARK:GHOST_LIGHT;
             for(int i=0;i<3;i++) capsule(c,from+(end-from)*i/2f,cy,w*.98f,h*Math.max(.12f,shrink),colors[i],0,false);
             drawWedge(c,from+(end-from)*t,cy-13*d,dir,1-t*.7f);
         } else {
             float t=Math.min(1,(elapsed-172)/203f);
             float decay=(float)(Math.exp(-5*t)*Math.cos(8*t));
-            capsule(c,end,cy-4*d*decay,w*(1-.08f*decay),h*(1+.05f*decay),0xFF40376F,dir*9*decay,true);
+            capsule(c,end,cy-4*d*decay,w*(1-.08f*decay),h*(1+.05f*decay),(dark?0xFF454067:0xFFD4CAF7),dir*9*decay,true);
             if(elapsed<375) {
                 drawWedge(c,end+dir*w*.46f,cy-12*d,dir,1-t);
                 drawWedge(c,end+dir*w*.44f,cy+13*d,dir,1-t);
                 paint.setColor(0xFFDAD3FF);paint.setAlpha(Math.round(200*(1-t)));
                 c.drawCircle(end-dir*w*.41f,cy+11*d,5*d*(1-t),paint);paint.setAlpha(255);
             } else {
-                float a=1-(elapsed-375)/245f;
+                float a=Math.max(0,1-(elapsed-375)/245f);
                 float x=end+dir*w*.34f,y=cy-h*.34f,s=5*d*a;
                 paint.setColor(0xFFF1D8FF);paint.setStrokeWidth(1.6f*d);
                 c.drawLine(x-s,y,x+s,y,paint);c.drawLine(x,y-s,x,y+s,paint);
             }
         }
-        // Keep both labels readable on the brief bright afterimages.
-        if(moving && elapsed<172) {
-            original.setTextColor(dark?0xFF1E1935:0xFF201A3D);
-            glass.setTextColor(dark?0xFF1E1935:0xFF201A3D);
-        } else updateColors();
         super.dispatchDraw(c);
         if(moving)postInvalidateOnAnimation();
     }

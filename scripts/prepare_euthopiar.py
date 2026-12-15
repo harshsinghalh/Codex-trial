@@ -117,6 +117,7 @@ class SakugaComponentsActivity : Activity() {
     insert = '''        <activity
             android:name=".SakugaComponentsActivity"
             android:exported="true"
+            android:process=":sakuga"
             android:label="Sakuga UI Components"
             android:theme="@android:style/Theme.Material.Light.NoActionBar">
             <intent-filter>
@@ -129,6 +130,29 @@ class SakugaComponentsActivity : Activity() {
     if "SakugaComponentsActivity" not in xml:
         xml = xml.replace("</application>", insert + "    </application>")
     manifest.write_text(xml, encoding="utf-8")
+
+    # Sakuga gallery uses a separate process. Avoid initializing player/addon engines
+    # before an unrelated WebView component gallery becomes visible.
+    application_source = project / "app/src/main/java/com/euthopiar/EuthopiarApp.kt"
+    app_content = application_source.read_text(encoding="utf-8")
+    app_marker = "    override fun onCreate() {\\n        super.onCreate()\\n"
+    # The source uses literal newlines, not backslash escapes.
+    app_marker = app_marker.replace("\\\\n", "\\n")
+    if "SAKUGA_GALLERY_PROCESS_GUARD" not in app_content:
+        assert app_marker in app_content, "Unable to locate EuthopiarApp.onCreate"
+        guard = (
+            "        // SAKUGA_GALLERY_PROCESS_GUARD: the component browser must not start media engines.\\n"
+            "        val processName = if (android.os.Build.VERSION.SDK_INT >= 28) {\\n"
+            "            android.app.Application.getProcessName()\\n"
+            "        } else {\\n"
+            "            (getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)\\n"
+            "                ?.runningAppProcesses?.firstOrNull { it.pid == android.os.Process.myPid() }?.processName\\n"
+            "        }\\n"
+            "        if (processName?.endsWith(\\\":sakuga\\\") == true) return\\n"
+        )
+        app_content = app_content.replace(app_marker, app_marker + guard, 1)
+        application_source.write_text(app_content, encoding="utf-8")
+
 
     gradle = buildfile.read_text(encoding="utf-8")
     assert 'applicationId = "com.euthopiar"' in gradle

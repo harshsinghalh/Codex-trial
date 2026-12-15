@@ -1,0 +1,203 @@
+package dev.baresakuga.nativechrome;
+
+import android.animation.ValueAnimator;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.res.Configuration;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+
+/**
+ * Original Sakuga segmented choreography, translated from the pinned MIT component:
+ * https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/segmented/segmented.js
+ *
+ * Launch 0-72 ms; three afterimages 72-172 ms; brake/rebound 172-375 ms;
+ * small final sparkle 375-620 ms. Native, bounded canvas drawing; no idle frame loop.
+ * Real RadioButtons provide touch, keyboard, TalkBack, selected state and actual setting changes.
+ */
+public final class StylePicker extends RadioGroup {
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF rect = new RectF();
+    private final Path path = new Path();
+    private final RadioButton original, glass;
+    private final float d;
+    private final boolean dark;
+    private final Runnable changed;
+    private boolean chosen, prior;
+    private long launched = -2000;
+    private Shader glassShader;
+    private int shaderW, shaderH;
+    private static final int ORIGINAL_ID = 0x00c02001, GLASS_ID = 0x00c02002;
+
+    static void show(Context c, Runnable changed) {
+        StylePicker picker = new StylePicker(c, changed);
+        LinearLayout body = new LinearLayout(c);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(20 * picker.d);
+        body.setPadding(pad, Math.round(10*picker.d), pad, Math.round(6*picker.d));
+        TextView hint = new TextView(c);
+        hint.setText("Choose your browser controls. Both use the same Sakuga motion; light, dark and system appearance stay independent.");
+        hint.setTextSize(14);
+        hint.setTextColor(picker.dark ? 0xFFE4E1F3 : 0xFF3B3750);
+        body.addView(hint, new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(-1, Math.round(88*picker.d));
+        row.topMargin = Math.round(10*picker.d);
+        body.addView(picker,row);
+        TextView note = new TextView(c);
+        note.setText("Native toolbar preview · Glass uses a translucent material, not backdrop refraction.");
+        note.setTextSize(12);
+        note.setTextColor(picker.dark ? 0xFFCEC9E4 : 0xFF565169);
+        body.addView(note,new LinearLayout.LayoutParams(-1,-2));
+        new AlertDialog.Builder(c)
+                .setTitle("UI style")
+                .setView(body)
+                .setPositiveButton("Done", (dialog, which) -> {})
+                .show();
+    }
+
+    private StylePicker(Context c, Runnable changed) {
+        super(c);
+        this.changed=changed;
+        d=getResources().getDisplayMetrics().density;
+        dark=(getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        chosen=SakugaStyle.isGlass(c);
+        prior=chosen;
+        setOrientation(HORIZONTAL);
+        setGravity(Gravity.CENTER_VERTICAL);
+        setPadding(Math.round(5*d),Math.round(9*d),Math.round(5*d),Math.round(9*d));
+        setWillNotDraw(false);
+        original=option(c,"Original\nSakuga", ORIGINAL_ID);
+        glass=option(c,"Liquid Glass\nSakuga", GLASS_ID);
+        addView(original,new RadioGroup.LayoutParams(0,-1,1));
+        addView(glass,new RadioGroup.LayoutParams(0,-1,1));
+        check(chosen?GLASS_ID:ORIGINAL_ID);
+        updateColors();
+        setOnCheckedChangeListener((group,id)->{
+            if(id!=ORIGINAL_ID && id!=GLASS_ID) return;
+            boolean next=id==GLASS_ID;
+            if(next==chosen)return;
+            prior=chosen;
+            chosen=next;
+            launched=ValueAnimator.areAnimatorsEnabled()?SystemClock.uptimeMillis():-2000;
+            SakugaStyle.setGlass(getContext(),chosen);
+            updateColors();
+            invalidate();
+            if(changed!=null) changed.run();
+        });
+    }
+
+    private RadioButton option(Context c,String label,int id) {
+        RadioButton b=new RadioButton(c);
+        b.setId(id);
+        b.setText(label);
+        b.setTextSize(14);
+        b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        b.setGravity(Gravity.CENTER);
+        b.setButtonDrawable((android.graphics.drawable.Drawable)null);
+        b.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        b.setPadding(Math.round(5*d),0,Math.round(5*d),0);
+        b.setMinimumHeight(Math.round(48*d));
+        return b;
+    }
+
+    private void updateColors() {
+        original.setTextColor(chosen?(dark?0xFFF2F0FC:0xFF211C40):0xFFFFFFFF);
+        glass.setTextColor(chosen?0xFFFFFFFF:(dark?0xFFF2F0FC:0xFF211C40));
+    }
+
+    private void capsule(Canvas c,float cx,float cy,float w,float h,int color,float tilt,boolean selected) {
+        paint.setShader(null);paint.setColor(color);paint.setStyle(Paint.Style.FILL);
+        if(selected && chosen) {
+            if(glassShader==null || shaderW!=getWidth() || shaderH!=getHeight()) {
+                shaderW=getWidth();shaderH=getHeight();
+                glassShader=new LinearGradient(0,0,getWidth(),getHeight(),
+                        dark?0xFF7772B2:0xFF7168AC,dark?0xFF35314D:0xFF4A427D,Shader.TileMode.CLAMP);
+            }
+            paint.setShader(glassShader);
+        }
+        rect.set(cx-w/2,cy-h/2,cx+w/2,cy+h/2);
+        int save=c.save();c.rotate(tilt,cx,cy+h*.35f);
+        c.drawRoundRect(rect,13*d,13*d,paint);
+        paint.setShader(null);
+        if(selected) {
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.1f*d);
+            paint.setColor(chosen?0xFFD9D6FF:0xFFB5A8F8);
+            c.drawRoundRect(rect,13*d,13*d,paint);
+        }
+        c.restoreToCount(save);paint.setStyle(Paint.Style.FILL);
+    }
+
+    private void drawWedge(Canvas c,float x,float y,float dir,float a) {
+        path.reset();path.moveTo(x,y);path.lineTo(x-dir*11*d,y-4*d);path.lineTo(x-dir*5*d,y+3*d);path.close();
+        paint.setColor(0xFFB09AF8);paint.setAlpha(Math.round(255*a));c.drawPath(path,paint);paint.setAlpha(255);
+    }
+
+    @Override protected void dispatchDraw(Canvas c) {
+        float cy=getHeight()/2f, mid=getWidth()/2f;
+        float x0=mid/2f, x1=mid+mid/2f, w=mid-11*d,h=getHeight()-23*d;
+        if(w<=0 || h<=0){super.dispatchDraw(c);return;}
+        paint.setShader(null);paint.setStyle(Paint.Style.FILL);
+        paint.setColor(dark?0xFF28263C:0xFFEDEBF7);
+        rect.set(1*d,6*d,getWidth()-1*d,getHeight()-6*d);
+        c.drawRoundRect(rect,18*d,18*d,paint);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.1f*d);
+        paint.setColor(dark?0xFF77718F:0xFFB0A6D0);
+        c.drawRoundRect(rect,18*d,18*d,paint);
+        paint.setStyle(Paint.Style.FILL);
+        float end=chosen?x1:x0, from=prior?x1:x0,dir=chosen?1:-1;
+        long elapsed=SystemClock.uptimeMillis()-launched;
+        boolean moving=ValueAnimator.areAnimatorsEnabled() && elapsed>=0 && elapsed<620;
+        if(!moving) {
+            capsule(c,end,cy,w,h,0xFF40376F,0,true);
+        } else if(elapsed<72) {
+            float t=elapsed/72f;
+            capsule(c,from+dir*(end-from)*dir*.22f*t,cy,w*(1+.16f*t),h*(1-.18f*t),0xFF40376F,0,true);
+            paint.setColor(0xFFE4DEFF);
+            c.drawCircle(from-dir*w*.38f,cy+9*d,4*d*(1-t),paint);
+            c.drawCircle(from-dir*w*.38f,cy-9*d,4*d*(1-t),paint);
+        } else if(elapsed<172) {
+            float t=(elapsed-72)/100f;
+            float shrink=1-Math.max(0,t-.72f)/.28f;
+            int[] colors={0xFFE3E0FF,0xFFC5C0FF,0xFF9892F7};
+            for(int i=0;i<3;i++) capsule(c,from+(end-from)*i/2f,cy,w*.98f,h*Math.max(.12f,shrink),colors[i],0,false);
+            drawWedge(c,from+(end-from)*t,cy-13*d,dir,1-t*.7f);
+        } else {
+            float t=Math.min(1,(elapsed-172)/203f);
+            float decay=(float)(Math.exp(-5*t)*Math.cos(8*t));
+            capsule(c,end,cy-4*d*decay,w*(1-.08f*decay),h*(1+.05f*decay),0xFF40376F,dir*9*decay,true);
+            if(elapsed<375) {
+                drawWedge(c,end+dir*w*.46f,cy-12*d,dir,1-t);
+                drawWedge(c,end+dir*w*.44f,cy+13*d,dir,1-t);
+                paint.setColor(0xFFDAD3FF);paint.setAlpha(Math.round(200*(1-t)));
+                c.drawCircle(end-dir*w*.41f,cy+11*d,5*d*(1-t),paint);paint.setAlpha(255);
+            } else {
+                float a=1-(elapsed-375)/245f;
+                float x=end+dir*w*.34f,y=cy-h*.34f,s=5*d*a;
+                paint.setColor(0xFFF1D8FF);paint.setStrokeWidth(1.6f*d);
+                c.drawLine(x-s,y,x+s,y,paint);c.drawLine(x,y-s,x,y+s,paint);
+            }
+        }
+        // Keep both labels readable on the brief bright afterimages.
+        if(moving && elapsed<172) {
+            original.setTextColor(dark?0xFF1E1935:0xFF201A3D);
+            glass.setTextColor(dark?0xFF1E1935:0xFF201A3D);
+        } else updateColors();
+        super.dispatchDraw(c);
+        if(moving)postInvalidateOnAnimation();
+    }
+}

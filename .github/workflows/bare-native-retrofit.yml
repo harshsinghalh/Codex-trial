@@ -1,0 +1,101 @@
+name: Bare native toolbar retrofit APKs (experimental)
+on:
+  push:
+    branches: [bare-sakuga-android-build]
+    paths:
+      - 'bare-sakuga-android/native-retrofit/**'
+      - '.github/workflows/bare-native-retrofit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bare-native-retrofit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  retrofit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch pinned upstream APK and DEX tool
+        run: |
+          set -euo pipefail
+          mkdir -p work/input work/apks work/tools
+          curl -fL --retry 3 -o work/input/Bare.apk https://github.com/BareBrowser/bare-browser/releases/download/v2.0.10/Bare-2.0.10-arm64-v8a.apk
+          echo '4108fe2788a79933ee21b504c4b3515f8fd7d3302f809384ea4114966f27ed6b  work/input/Bare.apk' | sha256sum -c
+          curl -fL --retry 3 -o work/tools/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar
+          echo '66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa  work/tools/apktool.jar' | sha256sum -c
+          unzip -j work/input/Bare.apk classes.dex classes2.dex -d work/input
+          echo '3a081627370dd0cb7551d0efd9f723e5e6571ec582b40f4d564e57b11d62a3da  work/input/classes.dex' | sha256sum -c
+          echo '790972f2188abf217f12a9ba1430ea2602297ea199c622a353bb2db33dc4a396  work/input/classes2.dex' | sha256sum -c
+          SDK_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          SDK_JAR="$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -n1)"
+          test -f "$SDK_JAR"
+          test -x "$SDK_TOOLS/d8"
+          echo "SDK_TOOLS=$SDK_TOOLS" >> "$GITHUB_ENV"
+          echo "SDK_JAR=$SDK_JAR" >> "$GITHUB_ENV"
+      - name: Verify original developer signature and compile DEX graft tool
+        run: |
+          set -euo pipefail
+          "$SDK_TOOLS/apksigner" verify --print-certs work/input/Bare.apk | tee work/original-signer.txt
+          grep -qi 'ae2a0e7fb7a132ec517d26a8e7c83d275e83747b0a777d4a42225b1d343271a0' work/original-signer.txt
+          mkdir -p work/patcher
+          javac -cp work/tools/apktool.jar -d work/patcher bare-sakuga-android/native-retrofit/PatchDex.java
+      - name: Compile and graft two real native toolbar variants
+        run: |
+          set -euo pipefail
+          source=bare-sakuga-android/native-retrofit
+          for v in glass original; do
+            dir="work/$v"
+            mkdir -p "$dir/src" "$dir/classes" "$dir/helper" "$dir/dex"
+            cp "$source/HookTemplate.java" "$dir/src/"
+            cp "$source/ChromeMotion.java" "$dir/src/"
+            if [ "$v" = original ]; then
+              sed -i 's/private static final boolean GLASS = true;/private static final boolean GLASS = false;/' "$dir/src/ChromeMotion.java"
+            fi
+            javac -source 8 -target 8 -classpath "$SDK_JAR" -d "$dir/classes" "$dir"/src/*.java
+            (cd "$dir/classes" && jar cf ../helper.jar .)
+            "$SDK_TOOLS/d8" --min-api 29 --lib "$SDK_JAR" --output "$dir/helper" "$dir/helper.jar"
+            java -Xmx4g -cp "work/tools/apktool.jar:work/patcher" PatchDex work/input/classes.dex work/input/classes2.dex "$dir/helper/classes.dex" "$dir/dex"
+            python3 "$source/repack.py" work/input/Bare.apk "$dir/dex" "$dir/unsigned.apk"
+          done
+      - name: Align, sign, and verify both experimental APKs
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -noprompt -keyalg RSA -keysize 3072 -validity 365 -alias dev -keystore work/experimental.jks -storetype PKCS12 -storepass temporary-only -keypass temporary-only -dname 'CN=Bare Sakuga Native Toolbar Experimental'
+          for v in glass original; do
+            "$SDK_TOOLS/zipalign" -f -P 16 4 "work/$v/unsigned.apk" "work/$v/aligned.apk"
+            out="work/apks/Bare-Sakuga-$v-native-toolbar-ARM64-EXPERIMENTAL.apk"
+            "$SDK_TOOLS/apksigner" sign --ks work/experimental.jks --ks-key-alias dev --ks-pass pass:temporary-only --key-pass pass:temporary-only --v2-signing-enabled true --v3-signing-enabled true --out "$out" "work/$v/aligned.apk"
+            "$SDK_TOOLS/apksigner" verify --verbose --print-certs "$out"
+            "$SDK_TOOLS/apksigner" verify --min-sdk-version 33 --max-sdk-version 33 "$out"
+            "$SDK_TOOLS/zipalign" -c -P 16 4 "$out"
+            "$SDK_TOOLS/aapt2" dump badging "$out" > "work/$v/badging.txt"
+            grep -m1 "package: name='org.barebrowser'" "work/$v/badging.txt"
+          done
+          (cd work/apks && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh work/apks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bare-Glass-Sakuga-native-toolbar-ARM64-EXPERIMENTAL
+          path: work/apks/Bare-Sakuga-glass-native-toolbar-ARM64-EXPERIMENTAL.apk
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bare-Original-Sakuga-native-toolbar-ARM64-EXPERIMENTAL
+          path: work/apks/Bare-Sakuga-original-native-toolbar-ARM64-EXPERIMENTAL.apk
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bare-native-toolbar-experimental-checksums
+          path: work/apks/SHA256SUMS.txt
+          retention-days: 7
+          if-no-files-found: error

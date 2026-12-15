@@ -1,0 +1,7 @@
+# Experimental native toolbar APK retrofit
+
+This is a deliberately limited alternative to a full Chromium rebuild, targeting only the SHA256-pinned official Bare 2.0.10 ARM64 release. The official native engine and all non-DEX, non-signature ZIP entries are preserved. Real native BottomBarButtonContainer and BottomBarAppMenu receive draw, touch-feedback, and detach hooks. Original actions remain owned by Bare. The approved day/night solid versus glass colors are implemented in the toolbar; the glass is an optical gradient, not backdrop refraction. Motion includes anticipation, elastic rebound, brief lavender smoke and shards, and reduced-motion support. It is a new native interpretation, not all original Sakuga components. No new permissions or external requests are added.
+
+**Not a complete redesign or a device-tested release.** No verified ColorOS 13 startup, tab manager styling, full reorder, liquid pull-refresh, complete component motion, or true refraction. Both variants retain the original package ID org.barebrowser and use a temporary independent signing identity, so they do not update official Bare, do not coexist, and do not update earlier experimental runs. Do not remove official Bare to test without backing up data. Use a separate test device. Do not interpret DEX class inventory and signature checks as runtime tests.
+
+Source: https://github.com/BareBrowser/bare-browser/tree/v2.0.10 . Original upstream source and licenses remain applicable. Retrofit source is in this folder. The full-source native build remains the preferred release route.

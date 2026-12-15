@@ -75,7 +75,16 @@ def main():
             planned = overlay.planned_changes(edition, variant)
             assert len(planned) == 19, len(planned)
             for path, content in planned.items():
-                if path.suffix == ".xml":
+                if path.relative_to(edition).as_posix() == overlay.MANIFEST:
+                    # Chromium's AndroidManifest.xml is a Jinja template, not compiled XML.
+                    # Ensure only the exact application-label token changed.
+                    base_manifest = (src / overlay.MANIFEST).read_text(encoding="utf-8")
+                    old_label = 'android:label="{% block application_label %}@string/bare_launcher_label{% endblock %}"'
+                    label = "Bare Glass" if variant == "glass" else "Bare Sakuga"
+                    new_label = 'android:label="{% block application_label %}' + label + '{% endblock %}"'
+                    assert base_manifest.count(old_label) == 1
+                    assert content == base_manifest.replace(old_label, new_label), "Manifest changed outside launcher label"
+                elif path.suffix == ".xml":
                     ET.fromstring(content)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content, encoding="utf-8")

@@ -167,6 +167,32 @@ class SakugaComponentsActivity : Activity() {
         app_content = app_content.replace(app_marker, app_marker + guard, 1)
         application_source.write_text(app_content, encoding="utf-8")
 
+    # Upstream regression tests accidentally refer to a developer's Windows-only
+    # MPD fixture. Make the fixture portable so CI can run every test unskipped.
+    regression = project / "app/src/test/java/com/euthopiar/ui/player/StreamingPlaybackRegressionTest.kt"
+    if regression.exists():
+        regression_text = regression.read_text(encoding="utf-8")
+        windows_path = 'java.io.File("c:/Euthopiar/scratch/orion_manifest.mpd").readText(Charsets.UTF_8)'
+        portable = '(javaClass.classLoader!!.getResourceAsStream("orion_manifest.mpd") ?: error("Missing DASH regression fixture")).bufferedReader().use { it.readText() }'
+        if windows_path in regression_text:
+            regression.write_text(regression_text.replace(windows_path, portable), encoding="utf-8")
+            fixture_dir = project / "app/src/test/resources"
+            fixture_dir.mkdir(parents=True, exist_ok=True)
+            (fixture_dir / "orion_manifest.mpd").write_text('''<?xml version="1.0" encoding="UTF-8"?>
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static"
+     minBufferTime="PT1S" mediaPresentationDuration="PT20S"
+     profiles="urn:mpeg:dash:profile:isoff-on-demand:2011">
+  <Period id="p0" start="PT0S">
+    <AdaptationSet mimeType="video/mp4">
+      <Representation id="video" bandwidth="1200000" codecs="hev1.1.6.L93.B0">
+        <BaseURL>https://example.invalid/media.mp4?token=abc&Signature=example</BaseURL>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>
+''', encoding="utf-8")
+            print("Restored portable DASH MPD regression fixture.")
+
     gradle = buildfile.read_text(encoding="utf-8")
     assert 'applicationId = "com.euthopiar"' in gradle
     gradle = gradle.replace('applicationId = "com.euthopiar"', 'applicationId = "com.euthopiar.sakugaci"')

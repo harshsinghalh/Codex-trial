@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -40,6 +41,11 @@ public final class StylePicker extends RadioGroup {
     private boolean chosen, prior;
     private long launched = -2000;
     private Shader glassShader;
+    private final GlassOptics railLens=new GlassOptics();
+    private final RectF railArea=new RectF();
+    private final Paint railPaint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+    private Bitmap rail;
+    private int railW,railH;
     private int shaderW, shaderH;
     private static final int[] GHOST_LIGHT={0xFFE3E0FF,0xFFC5C0FF,0xFFB6ACF3};
     private static final int[] GHOST_DARK={0xFF4D456F,0xFF62588D,0xFF70649B};
@@ -60,7 +66,7 @@ public final class StylePicker extends RadioGroup {
         row.topMargin = Math.round(10*picker.d);
         body.addView(picker,row);
         TextView note = new TextView(c);
-        note.setText("Native toolbar preview · Glass uses a translucent material, not backdrop refraction.");
+        note.setText("Glass refracts its actual underlay on Android 13+. Browser backdrop sampling is limited to safe, overlapping surfaces; elsewhere it uses a matte optical material.");
         note.setTextSize(12);
         note.setTextColor(picker.dark ? 0xFFCEC9E4 : 0xFF565169);
         body.addView(note,new LinearLayout.LayoutParams(-1,-2));
@@ -137,7 +143,8 @@ public final class StylePicker extends RadioGroup {
         }
         rect.set(cx-w/2,cy-h/2,cx+w/2,cy+h/2);
         int save=c.save();c.rotate(tilt,cx,cy+h*.35f);
-        c.drawRoundRect(rect,13*d,13*d,paint);
+        boolean refracted=selected&&chosen&&railLens.draw(c,rect,13*d,dark,7.5f*d);
+        if(!refracted)c.drawRoundRect(rect,13*d,13*d,paint);
         paint.setShader(null);
         if(selected) {
             paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.1f*d);
@@ -152,6 +159,36 @@ public final class StylePicker extends RadioGroup {
         paint.setColor(0xFFB09AF8);paint.setAlpha(Math.round(255*a));c.drawPath(path,paint);paint.setAlpha(255);
     }
 
+
+    private void drawRail(Canvas canvas) {
+        int w=getWidth(),h=getHeight();
+        if(w<=0||h<=0)return;
+        if(rail==null||railW!=w||railH!=h){
+            railW=w;railH=h;
+            int bw=Math.max(2,Math.min(384,w)),bh=Math.max(2,Math.min(128,h));
+            rail=Bitmap.createBitmap(bw,bh,Bitmap.Config.ARGB_8888);
+            Canvas c=new Canvas(rail);Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new LinearGradient(0,0,bw,bh,
+                dark?0xFF302C49:0xFFF2F0FC,dark?0xFF51496E:0xFFC6C7EE,Shader.TileMode.CLAMP));
+            c.drawRect(0,0,bw,bh,p);
+            p.setShader(null);
+            // This restrained aurora is the actual visible rail beneath the moving selector.
+            // The lens samples the exact same rendered bitmap, rather than fabricating content.
+            p.setColor(dark?0xFF645878:0xFFD7CEEF);
+            c.drawOval(-bw*.12f,bh*.39f,bw*.83f,bh*1.45f,p);
+            p.setColor(dark?0xFF3D586A:0xFFD8E9F0);
+            c.drawOval(bw*.48f,-bh*.62f,bw*1.14f,bh*.76f,p);
+            p.setColor(dark?0xFF776E9A:0xFFFDFBFF);
+            p.setStrokeWidth(Math.max(1,bh*.018f));c.drawLine(0,bh*.63f,bw,bh*.24f,p);
+            railArea.set(0,0,w,h);railLens.setSource(rail,railArea);
+        }
+        int save=canvas.save();
+        path.reset();path.addRoundRect(1*d,6*d,w-d,h-6*d,18*d,18*d,Path.Direction.CW);
+        canvas.clipPath(path);
+        canvas.drawBitmap(rail,null,railArea,railPaint);
+        canvas.restoreToCount(save);
+    }
+
     @Override protected void dispatchDraw(Canvas c) {
         float cy=getHeight()/2f, mid=getWidth()/2f;
         float x0=mid/2f, x1=mid+mid/2f, w=mid-11*d,h=getHeight()-23*d;
@@ -160,6 +197,7 @@ public final class StylePicker extends RadioGroup {
         paint.setColor(dark?0xFF28263C:0xFFEDEBF7);
         rect.set(1*d,6*d,getWidth()-1*d,getHeight()-6*d);
         c.drawRoundRect(rect,18*d,18*d,paint);
+        if(chosen)drawRail(c);
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.1f*d);
         paint.setColor(dark?0xFF77718F:0xFFB0A6D0);
         c.drawRoundRect(rect,18*d,18*d,paint);

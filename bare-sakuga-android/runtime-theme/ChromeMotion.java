@@ -8,6 +8,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Shader;
+import android.graphics.RectF;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
@@ -19,9 +20,8 @@ import java.util.WeakHashMap;
 
 /**
  * Native-only visual feedback on the existing Bare bottom-bar action views.
- * No new permissions, page capture, external network, WebView, or click dispatch.
- * Style follows the runtime preference. The glass material is an optical approximation,
- * not real sampled backdrop refraction.
+ * No new permissions, network traffic, or click dispatch. The live lens only
+ * samples the same visible, non-secure compositor under a physical press.
  */
 public final class ChromeMotion {
     private static final String BUTTON = "org.chromium.chrome.browser.ui.bottombar.BottomBarButtonContainer";
@@ -31,6 +31,8 @@ public final class ChromeMotion {
     private static final class State {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         final Path shard = new Path();
+        final BackdropGlass.Session backdrop=new BackdropGlass.Session();
+        final RectF lensRect=new RectF();
         Shader gradient;
         int w, h;
         boolean dark, pressed, dragged;
@@ -111,14 +113,16 @@ public final class ChromeMotion {
         if(action==MotionEvent.ACTION_DOWN) {
             s.pressed=handled && enabled(v); s.dragged=false; s.released=-1000;
             s.down=now; s.x=event.getX(); s.y=event.getY();
-            if(s.pressed) animate(v,s,now,.88f,85);
+            if(s.pressed) { s.backdrop.begin(v); animate(v,s,now,.88f,85); }
+            else s.backdrop.end();
         } else if(s.pressed && (action==MotionEvent.ACTION_MOVE || action==MotionEvent.ACTION_POINTER_DOWN)) {
             float dx=event.getX()-s.x,dy=event.getY()-s.y;
             float slop=ViewConfiguration.get(v.getContext()).getScaledTouchSlop();
             if(action==MotionEvent.ACTION_POINTER_DOWN || dx*dx+dy*dy>slop*slop) {
-                s.dragged=true; animate(v,s,now,1,90);
+                s.dragged=true; s.backdrop.end(); animate(v,s,now,1,90);
             }
         } else if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) {
+            s.backdrop.end();
             if(s.pressed) {
                 s.pressed=false;
                 animate(v,s,now,1,260);
@@ -158,7 +162,9 @@ public final class ChromeMotion {
             }
             p.setShader(s.gradient);
         }
-        canvas.drawRoundRect(in,in,w-in-d,h-in-d,r,r,p);
+        s.lensRect.set(in,in,w-in-d,h-in-d);
+        boolean refracted=GLASS && s.backdrop.draw(v,canvas,s.lensRect,r,dark,d);
+        if(!refracted)canvas.drawRoundRect(s.lensRect,r,r,p);
         p.setShader(null);p.setStyle(Paint.Style.STROKE);
         p.setColor(dark?(GLASS?0xFF9290B2:0xFFB0A4F5):(GLASS?0xDFFFFFFF:0xFF251D49));
         p.setStrokeWidth((GLASS?.9f:1.55f)*d);
@@ -204,12 +210,12 @@ public final class ChromeMotion {
         if((t>=0 && t<1) || now-s.start<s.duration) v.postInvalidateOnAnimation();
     }
 
-    public static void detach(View v) { STATES.remove(v); }
+    public static void detach(View v) { State s=STATES.remove(v); if(s!=null)s.backdrop.end(); }
 
     public static void invalidateStyle() {
         // Main-thread only. Weak keys never keep an Activity alive.
         for (View v : new java.util.ArrayList<>(STATES.keySet())) {
-            if (v != null && v.isAttachedToWindow()) v.invalidate();
+            if (v != null) { State s=STATES.get(v); if(s!=null)s.backdrop.end(); if(v.isAttachedToWindow())v.invalidate(); }
         }
     }
 }

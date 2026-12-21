@@ -1,0 +1,86 @@
+name: VoxAegis native builds
+on:
+  push:
+    branches: [voxaegis]
+    paths-ignore: ['downloads/**', 'README.md', 'docs/**']
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.detect.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: detect
+        run: |
+          java -version
+          test -d "$ANDROID_HOME"
+          if test -f ci/android.sh && test -f ci/windows.ps1; then echo ready=yes >> "$GITHUB_OUTPUT"; fi
+  android:
+    needs: tools
+    if: needs.tools.outputs.ready == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - run: bash ci/android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: out/VoxAegis.apk
+          if-no-files-found: error
+  windows:
+    needs: tools
+    if: needs.tools.outputs.ready == 'yes'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: ./ci/windows.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: out/VoxAegis.exe
+          if-no-files-found: error
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloads
+          merge-multiple: true
+      - name: Add both verified packages to the build branch
+        run: |
+          set -eu
+          cd downloads
+          test "$(head -c 2 VoxAegis.exe)" = MZ
+          unzip -tq VoxAegis.apk
+          sha256sum VoxAegis.exe VoxAegis.apk > SHA256SUMS
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- VoxAegis.exe VoxAegis.apk SHA256SUMS
+          git commit -m "Publish VoxAegis packages for ${GITHUB_SHA:0:10}"
+          git push origin HEAD:refs/heads/voxaegis

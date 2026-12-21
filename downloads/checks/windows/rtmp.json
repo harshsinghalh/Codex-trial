@@ -1,0 +1,553 @@
+{
+  "samples": 523520,
+  "reference_sha256": "718db2ff11b790df56d376efff1438c8a936731490b5bd0e00174076462d1fbe",
+  "rate": 16000,
+  "offset_ms": 64.0,
+  "control": [
+    0.998,
+    1.0,
+    2791.0
+  ],
+  "end_marker": [
+    1.0,
+    1.0,
+    3462.3
+  ],
+  "passed": 22,
+  "expected": 22,
+  "metrics": [
+    "RMS ratio",
+    "normalized correlation",
+    "original RMS (PCM16)"
+  ],
+  "measurements": [
+    {
+      "kind": "human",
+      "word": "fuck",
+      "start_ms": 460.0,
+      "end_ms": 800.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.995,
+        0.995,
+        301.6
+      ],
+      "tail": [
+        0.999,
+        0.999,
+        273.5
+      ],
+      "center": [
+        0.0,
+        0.0,
+        305.2
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "shit",
+      "start_ms": 1538.0,
+      "end_ms": 1953.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.995,
+        0.995,
+        912.6
+      ],
+      "tail": [
+        0.99,
+        0.999,
+        516.3
+      ],
+      "center": [
+        0.0,
+        0.0,
+        10738.3
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "damn",
+      "start_ms": 2723.0,
+      "end_ms": 3128.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.997,
+        1.0,
+        5229.5
+      ],
+      "tail": [
+        1.0,
+        0.999,
+        601.4
+      ],
+      "center": [
+        0.0,
+        0.0,
+        4317.1
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "hell",
+      "start_ms": 3898.0,
+      "end_ms": 4233.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.998,
+        0.992,
+        608.2
+      ],
+      "tail": [
+        0.996,
+        1.0,
+        936.6
+      ],
+      "center": [
+        0.0,
+        0.0,
+        4847.4
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "bitch",
+      "start_ms": 5003.0,
+      "end_ms": 5383.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        1.001,
+        1.0,
+        7396.8
+      ],
+      "tail": [
+        0.992,
+        0.999,
+        680.1
+      ],
+      "center": [
+        0.0,
+        0.0,
+        154.4
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "bastard",
+      "start_ms": 6153.0,
+      "end_ms": 6703.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.999,
+        1.0,
+        6681.5
+      ],
+      "tail": [
+        0.994,
+        1.0,
+        544.6
+      ],
+      "center": [
+        0.0,
+        0.0,
+        2210.7
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "asshole",
+      "start_ms": 7473.0,
+      "end_ms": 8128.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.997,
+        1.0,
+        2634.6
+      ],
+      "tail": [
+        1.006,
+        0.998,
+        101.8
+      ],
+      "center": [
+        0.0,
+        0.0,
+        925.3
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "bullshit",
+      "start_ms": 8838.0,
+      "end_ms": 9343.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        1.0,
+        1.0,
+        4648.6
+      ],
+      "tail": [
+        0.994,
+        0.999,
+        609.7
+      ],
+      "center": [
+        0.0,
+        0.0,
+        2453.7
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "crap",
+      "start_ms": 10113.0,
+      "end_ms": 10463.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.993,
+        1.0,
+        434.7
+      ],
+      "tail": [
+        0.993,
+        1.0,
+        410.9
+      ],
+      "center": [
+        0.0,
+        0.0,
+        5089.5
+      ],
+      "passed": true
+    },
+    {
+      "kind": "human",
+      "word": "fucking",
+      "start_ms": 11183.0,
+      "end_ms": 11703.0,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.996,
+        1.0,
+        257.3
+      ],
+      "tail": [
+        1.0,
+        1.0,
+        652.6
+      ],
+      "center": [
+        0.0,
+        0.0,
+        221.6
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "hell",
+      "start_ms": 12680.0,
+      "end_ms": 12815.0,
+      "edge_window_ms": 18.875,
+      "center_window_ms": 13.5,
+      "head": [
+        1.002,
+        1.0,
+        3862.9
+      ],
+      "tail": [
+        1.0,
+        1.0,
+        6548.7
+      ],
+      "center": [
+        0.0,
+        0.0,
+        9367.7
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "damn",
+      "start_ms": 14607.3125,
+      "end_ms": 14837.3125,
+      "edge_window_ms": 32.1875,
+      "center_window_ms": 23.0,
+      "head": [
+        0.998,
+        1.0,
+        5484.3
+      ],
+      "tail": [
+        1.0,
+        1.0,
+        6215.1
+      ],
+      "center": [
+        0.0,
+        0.0,
+        7217.9
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "fucking",
+      "start_ms": 17022.375,
+      "end_ms": 17267.375,
+      "edge_window_ms": 34.3125,
+      "center_window_ms": 24.5,
+      "head": [
+        0.991,
+        1.0,
+        1957.6
+      ],
+      "tail": [
+        0.999,
+        1.0,
+        6710.2
+      ],
+      "center": [
+        0.0,
+        0.0,
+        486.8
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "fuck",
+      "start_ms": 18103.75,
+      "end_ms": 18258.75,
+      "edge_window_ms": 21.6875,
+      "center_window_ms": 15.5,
+      "head": [
+        0.996,
+        1.0,
+        1349.2
+      ],
+      "tail": [
+        0.998,
+        1.0,
+        558.3
+      ],
+      "center": [
+        0.0,
+        0.0,
+        2936.5
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "shit",
+      "start_ms": 19010.9375,
+      "end_ms": 19305.9375,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 29.5,
+      "head": [
+        0.992,
+        1.0,
+        2002.2
+      ],
+      "tail": [
+        0.996,
+        1.0,
+        420.6
+      ],
+      "center": [
+        0.0,
+        0.0,
+        2774.8
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "damn",
+      "start_ms": 20180.375,
+      "end_ms": 20545.375,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.998,
+        1.0,
+        5026.1
+      ],
+      "tail": [
+        0.999,
+        1.0,
+        3711.2
+      ],
+      "center": [
+        0.0,
+        0.0,
+        5603.6
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "damn",
+      "start_ms": 20709.4375,
+      "end_ms": 21114.4375,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.999,
+        1.0,
+        4779.1
+      ],
+      "tail": [
+        1.001,
+        1.0,
+        2947.7
+      ],
+      "center": [
+        0.0,
+        0.0,
+        4805.4
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "damn",
+      "start_ms": 21255.125,
+      "end_ms": 21670.125,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.998,
+        1.0,
+        5796.1
+      ],
+      "tail": [
+        1.002,
+        1.0,
+        979.0
+      ],
+      "center": [
+        0.0,
+        0.0,
+        3768.3
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "hell",
+      "start_ms": 22125.875,
+      "end_ms": 22345.875,
+      "edge_window_ms": 30.8125,
+      "center_window_ms": 22.0,
+      "head": [
+        0.998,
+        1.0,
+        2441.8
+      ],
+      "tail": [
+        0.999,
+        1.0,
+        2077.6
+      ],
+      "center": [
+        0.0,
+        -0.057,
+        7446.7
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "bastard",
+      "start_ms": 29208.25,
+      "end_ms": 29653.25,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.997,
+        1.0,
+        8957.7
+      ],
+      "tail": [
+        0.993,
+        1.0,
+        1204.0
+      ],
+      "center": [
+        0.0,
+        0.0,
+        2045.8
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "pissed",
+      "start_ms": 30097.1875,
+      "end_ms": 30362.1875,
+      "edge_window_ms": 37.125,
+      "center_window_ms": 26.5,
+      "head": [
+        0.99,
+        0.999,
+        738.0
+      ],
+      "tail": [
+        0.99,
+        1.0,
+        944.4
+      ],
+      "center": [
+        0.0,
+        0.0,
+        1887.8
+      ],
+      "passed": true
+    },
+    {
+      "kind": "sentence",
+      "word": "bullshit",
+      "start_ms": 31367.6875,
+      "end_ms": 31797.6875,
+      "edge_window_ms": 40.0,
+      "center_window_ms": 30.0,
+      "head": [
+        0.999,
+        1.0,
+        8568.0
+      ],
+      "tail": [
+        0.996,
+        0.999,
+        665.1
+      ],
+      "center": [
+        0.0,
+        0.0,
+        3438.8
+      ],
+      "passed": true
+    }
+  ]
+}

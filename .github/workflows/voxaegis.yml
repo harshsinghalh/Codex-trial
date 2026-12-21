@@ -6,9 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
-    runs-on: windows-2022
-    timeout-minutes: 18
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,20 +17,34 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - run: bash ci/android.sh
       - uses: actions/cache/restore@v4
         with:
           path: fixtures
           key: voice-qa-50749164871
-          enableCrossOsArchive: true
           fail-on-cache-miss: true
-      - name: Install and launch the new Windows build
-        run: ./ci/windows.ps1
-        shell: pwsh
-      - name: Exercise installed studio via virtual sound devices
-        run: ./ci/windows-check.ps1
-        shell: pwsh
+      - name: Prepare instrumented microphone and output analysis
+        run: |
+          mkdir -p android/app/src/androidTest/assets
+          cp fixtures/test.pcm android/app/src/androidTest/assets/fixture.pcm
+          gradle -p android --no-daemon --console=plain :app:assembleDebugAndroidTest
+          python -m pip install -q numpy scipy imageio-ffmpeg
+          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+      - name: Stream to a local receiver and record the emulator display
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ci/android-check.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-exe
-          path: out/VoxAegis.exe
+          name: android-apk
+          path: out/VoxAegis.apk
           if-no-files-found: error

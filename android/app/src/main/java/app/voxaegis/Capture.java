@@ -19,6 +19,13 @@ public final class Capture extends Service {
     static volatile int mode,level;
     static volatile String status="Ready", detail="Offline English recognition  ·  Save to Downloads";
     static volatile Filter filter;
+    // A package-private device adapter for instrumentation. Only the test APK
+    // supplies an implementation. No external Intent can select a test source.
+    interface TestPort {
+        int read(short[] pcm) throws Exception;
+        void sent(short[] pcm,int n) throws Exception;
+    }
+    static volatile TestPort testPort;
     int count,late;
     MediaProjection projection;
     VirtualDisplay display;
@@ -97,7 +104,8 @@ public final class Capture extends Service {
                      .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN).build();
                     input.setAudioPlaybackCaptureConfig(config);
                 }else input.setAudioSource(MediaRecorder.AudioSource.MIC);
-                AudioRecord mic=input.build();
+                TestPort deviceTest=testPort;
+                AudioRecord mic=deviceTest==null?input.build():null;
                 AudioTrack monitor=mode==0?new AudioTrack.Builder().setAudioFormat(new AudioFormat.Builder()
                   .setSampleRate(Filter.RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                   .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
@@ -111,6 +119,7 @@ public final class Capture extends Service {
                             if(put<=0)throw new IOException("Audio output disconnected.");
                             at+=put;
                         }
+                        if(deviceTest!=null)deviceTest.sent(pcm,n);
                     }
                 },(word,s,e,a,b,miss)->{
                     if(miss)late++;else count++;
@@ -121,25 +130,25 @@ public final class Capture extends Service {
                     if(stop)throw new IOException("Sharing ended during setup.");
                     if(monitor!=null)monitor.play();
                     if(recorder!=null){recorder.start();recording=true;}
-                    mic.startRecording();
-                    if(mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("Microphone unavailable.");
+                    if(mic!=null)mic.startRecording();
+                    if(mic!=null&&mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("Microphone unavailable.");
                     long frames=0;
                     detail=mode==2?"Stop here or from the recording notification.":"Recording filtered sound to Downloads.";
                     short[] data=new short[Filter.BLOCK];
                     while(!stop){
-                        int n=mic.read(data,0,data.length,AudioRecord.READ_BLOCKING);
+                        int n=mic==null?deviceTest.read(data):mic.read(data,0,data.length,AudioRecord.READ_BLOCKING);
                         if(n<=0)throw new IOException("Audio input stopped.");
                         frames+=n;level=Filter.level(data,n);live.accept(data,n);
                         long seconds=frames/Filter.RATE;
                         status=muted?"Output muted":String.format(Locale.US,"%02d:%02d   ·   %d cuts   ·   %d late",seconds/60,seconds%60,count,late);
                     }
                     finishing=true;status="Finishing recording…";
-                    mic.stop();
+                    if(mic!=null)mic.stop();
                     if(recording){recorder.stop();recording=false;}
                     live.finish();
                     if(monitor!=null){monitor.stop();SystemClock.sleep(300);}
                 }finally{
-                    mic.release();if(monitor!=null)monitor.release();releaseScreen();
+                    if(mic!=null)mic.release();if(monitor!=null)monitor.release();releaseScreen();
                 }
             }
             if(wav.length()<1000)throw new IOException("Try a longer recording.");

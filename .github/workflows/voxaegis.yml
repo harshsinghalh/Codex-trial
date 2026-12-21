@@ -22,4 +22,9 @@ jobs:
           python ci/voice.py
       - run: bash ci/test.sh
       - name: Measure the published filter on spoken words
-        run: java -cp 'classes:input/*' app.voxaegis.ClipTest input/model cache/test.pcm cache/clean.pcm
+        run: java -cp 'classes:input/*' app.voxaegis.ClipTest input/model fixtures/test.pcm cache/clean.pcm
+      - run: python ci/measure.py cache/clean.pcm
+      - uses: actions/cache/save@v4
+        with:
+          path: fixtures
+          key: voice-qa-${{ github.run_id }}

@@ -27,7 +27,7 @@ public final class Filter implements AutoCloseable {
     private static final int FADE=80;
     static final class Cut {
         long start,end,a,b;
-        boolean sent;
+
         Cut(long start,long end,long a,long b){this.start=start;this.end=end;this.a=a;this.b=b;}
     }
     public Filter(Model model, String list, int delayMs, Output output, Event event) throws Exception {
@@ -66,11 +66,30 @@ public final class Filter implements AutoCloseable {
         }
     }
     private short sample(long t){return ring[(int)(t&65535)];}
+    // A word timestamp can include a pause. Never spend the audible margin
+    // on that pause. Find the first and last active 5 ms blocks relative to
+    // the local peak. No changes outside the decoder's word interval.
+    private long power(long p){
+        long total=0;
+        for(int j=0;j<80;j++){long v=sample(p+j);total+=v*v;}
+        return total;
+    }
+    private long active(long boundary,int step,int length,long peak){
+        int maxTrim=Math.min(2400,length*3/10);
+        long gate=Math.max(80L*25*25,peak/1024);
+        for(int i=0;i<maxTrim;i+=40){
+            long p=boundary+(long)i*step;
+            if(power(step==1?p:p-80)>=gate)return p;
+        }
+        // The whole search interval can be silence. Keep the full guard
+        // after that interval so a soft initial or final phone isn't lost.
+        return boundary+(long)maxTrim*step;
+    }
     // Estimate a sound transition from energy and spectral change in adjacent 12 ms windows.
     private int margin(long base,int dir,int len,boolean hiss){
-        int lo=Math.min(len*20/100,hiss?880:560),hi=Math.min(len*32/100,hiss?1952:1536);
+        int lo=Math.min(len*26/100,hiss?1520:1280),hi=Math.min(len*33/100,hiss?2176:1936);
         if(len<2200)return len*24/100;
-        int goal=Math.min(hi*9/10,hiss?1360:944),best=goal;
+        int goal=Math.min(hi*9/10,hiss?1840:1488),best=Math.max(lo,goal);
         double score=-1e6;
         for(int t=lo;t<=hi;t+=32){
             long at=base+dir*t;
@@ -97,6 +116,7 @@ public final class Filter implements AutoCloseable {
         return t;
     }
     void schedule(String w,long start,long end){
+        if(end<played-5L*RATE)return;
         for(Cut c:edits)if(Math.min(end,c.end)-Math.max(start,c.start)>.45*Math.min(end-start,c.end-c.start))return;
         int len=(int)(end-start);
         if(len<=0)return;
@@ -105,11 +125,21 @@ public final class Filter implements AutoCloseable {
             if(end>=received-5L*RATE)event.cut(name,start,end,0,0,true);
             edits.add(new Cut(start,end,0,0));return;
         }
-        long a=crossing(start+margin(start,1,len,w.matches("^(sh|ch|f|s|z|th|j|h).*")),1);
-        long b=crossing(end-margin(end,-1,len,w.matches(".*(sh|ch|f|s|z|th|x)$")),-1);
+        long peak=0;
+        for(long p=start;p+80<=end;p+=80)peak=Math.max(peak,power(p));
+        long first=active(start,1,len,peak),last=active(end,-1,len,peak);
+        if(last-first<800){first=start;last=end;}
+        int speech=(int)(last-first);
+        long a=crossing(first+margin(first,1,speech,w.matches("^(sh|ch|f|s|z|th|j|h).*")),1);
+        long b=crossing(last-margin(last,-1,speech,w.matches(".*(sh|ch|f|s|z|th|x)$")),-1);
         boolean late=a<played;
         a=Math.max(a,played);
-        if(b>a+FADE)edits.add(new Cut(start,end,a,b));
+        if(b<=a+FADE){
+            edits.add(new Cut(start,end,0,0));
+            event.cut(name,start,end,0,0,true);
+            return;
+        }
+        edits.add(new Cut(start,end,a,b));
         event.cut(name,start,end,(int)(a-start),(int)(end-b),late);
     }
     private void render(long until)throws Exception{

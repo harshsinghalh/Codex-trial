@@ -5,6 +5,7 @@ $files = (Get-ChildItem -Recurse -Path shared,windows,tests -Filter '*.java').Fu
 New-Item -Type Directory -Path classes,out,build | Out-Null
 javac --release 17 -encoding UTF-8 -cp 'input/*' -d classes $files
 java -cp 'classes;input/*' app.voxaegis.SelfTest input/model cache/test.wav
+if (!$env:RUNNER_TEMP) { $env:RUNNER_TEMP = $env:TEMP }
 @'
 Manifest-Version: 1.0
 Main-Class: app.voxaegis.Studio

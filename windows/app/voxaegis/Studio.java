@@ -81,7 +81,7 @@ public final class Studio extends JFrame {
         }
     }
     static JPanel glass(){
-        JPanel p=new JPanel(new GridLayout(1,3,15)){
+        JPanel p=new JPanel(new GridLayout(1,3,15,0)){
             @Override protected void paintComponent(Graphics g){
                 Graphics2D t=(Graphics2D)g.create();int w=getWidth(),h=getHeight();
                 t.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);

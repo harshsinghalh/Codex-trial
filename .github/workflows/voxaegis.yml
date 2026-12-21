@@ -21,6 +21,7 @@ jobs:
         with:
           path: fixtures
           key: voice-qa-50749164871
+          enableCrossOsArchive: true
           fail-on-cache-miss: true
       - name: Install and launch the new Windows build
         run: ./ci/windows.ps1

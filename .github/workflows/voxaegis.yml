@@ -20,7 +20,7 @@ jobs:
         run: |
           java -version
           test -d "$ANDROID_HOME"
-          if test -f ci/android.sh; then echo ready=yes >> "$GITHUB_OUTPUT"; fi
+          if test -f ci/android.sh && test -f ci/windows.ps1; then echo ready=yes >> "$GITHUB_OUTPUT"; fi
   android:
     needs: tools
     if: needs.tools.outputs.ready == 'yes'
@@ -45,7 +45,7 @@ jobs:
           if-no-files-found: error
   windows:
     needs: tools
-    if: false
+    if: needs.tools.outputs.ready == 'yes'
     runs-on: windows-2022
     timeout-minutes: 25
     steps:

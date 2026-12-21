@@ -1,7 +1,7 @@
 [Setup]
 AppId=app.voxaegis.live
 AppName=VoxAegis
-AppVersion=0.3.0
+AppVersion=0.3.1
 DefaultDirName={localappdata}\Programs\VoxAegis
 DefaultGroupName=VoxAegis
 ArchitecturesAllowed=x64compatible

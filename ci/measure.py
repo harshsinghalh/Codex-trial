@@ -9,7 +9,7 @@ def level(y):
     return np.sqrt(np.mean(np.square(y))) if len(y) else 0.
 def stats(x,y):
     rms=level(x)
-    return round(level(y)/max(.01,rms),3),round(np.dot(x,y)/max(1,np.linalg.norm(x)*np.linalg.norm(y)),3),round(rms,1)
+    return round(float(level(y)/max(.01,rms)),3),round(float(np.dot(x,y)/max(1,np.linalg.norm(x)*np.linalg.norm(y))),3),round(float(rms),1)
 def check(path):
     y=np.fromfile(path,'<i2').astype(float)
     lag=correlate(y,source,method='fft').argmax()-len(source)+1

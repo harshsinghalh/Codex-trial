@@ -15,7 +15,7 @@ Class-Path: vosk.jar jna.jar json.jar
 jar --create --file input/studio.jar --manifest build/manifest.txt -C classes .
 Copy-Item NOTICE.md input
 jlink --add-modules java.desktop,java.logging,java.management,jdk.unsupported,java.naming,java.prefs,jdk.charsets --strip-debug --no-header-files --no-man-pages --compress=2 --output runtime
-jpackage --type app-image --name VoxAegis --app-version 0.3.0 --dest build --input input --runtime-image runtime --main-jar studio.jar --main-class app.voxaegis.Studio --java-options "-Dfile.encoding=UTF-8"
+jpackage --type app-image --name VoxAegis --app-version 0.3.1 --dest build --input input --runtime-image runtime --main-jar studio.jar --main-class app.voxaegis.Studio --java-options "-Dfile.encoding=UTF-8"
 $compiler = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
 if (!(Test-Path $compiler)) {
     choco install innosetup --no-progress --yes

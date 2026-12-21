@@ -6,7 +6,11 @@ def download(url, dest):
     p = Path(dest)
     p.parent.mkdir(parents=True,exist_ok=True)
     subprocess.run(['curl','--fail','--location','--retry','4','--silent','--show-error',url,'-o',str(p)],check=True)
-    print(p, p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest(),flush=True)
+    digest=hashlib.sha256(p.read_bytes()).hexdigest()
+    expected={"cache/model.zip":"30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498","input/vosk.jar":"9e38e96e4448a41d889bb254b2f8424945554945c6e77e1cd97a3d8633fac2ba","input/jna.jar":"66d4f819a062a51a1d5627bffc23fac55d1677f0e0a1feba144aabdd670a64bb","input/json.jar":"3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed","cache/test.wav":"dcfea5712c43a43ba7ae8083afb39d36993e5a69c46e88b68aaa72b65cb615bb"}
+    if p.as_posix() in expected and digest!=expected[p.as_posix()]:
+        raise ValueError(str(p)+' failed the integrity check')
+    print(p,p.stat().st_size,digest,flush=True)
     return p
 
 target=sys.argv[1]

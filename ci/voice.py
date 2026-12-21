@@ -22,7 +22,7 @@ def edges(y):
     active=np.where(energy>np.max(energy)*.032)[0]
     return int(active[0]*80),int((active[-1]+1)*80)
 def spoken(w):
-    for prefix in ['En-us-','En-uk-']:
+    for prefix in (['En-uk-'] if w=='bastard' else ['En-us-']):
         filename=prefix+w+'.ogg'
         h=hashlib.md5(filename.encode()).hexdigest()
         url='https://upload.wikimedia.org/wikipedia/commons/'+h[0]+'/'+h[:2]+'/'+filename

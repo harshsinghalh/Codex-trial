@@ -86,8 +86,11 @@ public final class Filter implements AutoCloseable {
         return boundary+(long)maxTrim*step;
     }
     // Estimate a sound transition from energy and spectral change in adjacent 12 ms windows.
-    private int margin(long base,int dir,int len,boolean hiss){
-        int lo=Math.min(len*26/100,hiss?1520:1280),hi=Math.min(len*33/100,hiss?2176:1936);
+    private int margin(long base,int dir,int len,boolean hiss,boolean stop){
+        // Plosives can have a separated release burst. On longer syllables
+        // retain up to 100 ms before allowing the first fade to start.
+        int lo=Math.min(len*26/100,stop?1600:hiss?1520:1280);
+        int hi=Math.min(len*33/100,hiss?2176:1936);
         if(len<2200)return len*24/100;
         int goal=Math.min(hi*9/10,hiss?1840:1488),best=Math.max(lo,goal);
         double score=-1e6;
@@ -130,8 +133,8 @@ public final class Filter implements AutoCloseable {
         long first=active(start,1,len,peak),last=active(end,-1,len,peak);
         if(last-first<800){first=start;last=end;}
         int speech=(int)(last-first);
-        long a=crossing(first+margin(first,1,speech,w.matches("^(sh|ch|f|s|z|th|j|h).*")),1);
-        long b=crossing(last-margin(last,-1,speech,w.matches(".*(sh|ch|f|s|z|th|x)$")),-1);
+        long a=crossing(first+margin(first,1,speech,w.matches("^(sh|ch|f|s|z|th|j|h).*"),w.matches("^[bcdgkpt].*")),1);
+        long b=crossing(last-margin(last,-1,speech,w.matches(".*(sh|ch|f|s|z|th|x)$"),false),-1);
         boolean late=a<played;
         a=Math.max(a,played);
         if(b<=a+FADE){

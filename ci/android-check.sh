@@ -14,7 +14,7 @@ listener=$!
 for i in $(seq 1 50); do [ -f capture/port ] && break; sleep .1; done
 adb reverse localabstract:voxaegis_ci "tcp:$(cat capture/port)"
 adb shell am instrument -w app.voxaegis.live.test/app.voxaegis.Probe | tee capture/runner.log
-adb logcat -d -s VoxQA:V AndroidRuntime:E MediaMuxer:E | tail -90
+adb logcat -d -s VoxQA:V VoxMovie:I AndroidRuntime:E MediaMuxer:E | tail -90
 adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
 grep -q VOX_TEST_OK capture/runner.log || { kill "$listener" 2>/dev/null || true; exit 1; }
 wait "$listener"

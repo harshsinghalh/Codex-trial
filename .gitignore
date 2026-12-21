@@ -1,0 +1,11 @@
+/out/
+/input/
+/cache/
+/classes/
+/runtime/
+/build/
+/android/.gradle/
+/android/app/build/
+/android/local.properties
+*.jks
+*.keystore

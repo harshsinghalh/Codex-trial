@@ -1,0 +1,15 @@
+[package]
+name = "huly-account"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+thiserror.workspace = true
+url.workspace = true
+zeroize.workspace = true
+huly-rpc = { path = "../huly-rpc" }

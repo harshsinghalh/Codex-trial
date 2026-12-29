@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: EPL-2.0
+name: Host verification toolchain
+description: Install pinned Rust, Kotlin and JNA inputs for local-only verification on Ubuntu
+runs:
+  using: composite
+  steps:
+    - name: Prepare Kotlin, JNA and Rust
+      shell: bash
+      run: |
+        set -euo pipefail
+        rustup toolchain install 1.91.1 --profile minimal --component rustfmt,clippy
+        cd "$RUNNER_TEMP"
+        curl -fsSL https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o kotlin.zip
+        curl -fsSL https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar -o jna.jar
+        echo 'a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714  kotlin.zip' | sha256sum -c -
+        echo 'b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0  jna.jar' | sha256sum -c -
+        unzip -q kotlin.zip
+        echo "$RUNNER_TEMP/kotlinc/bin" >>"$GITHUB_PATH"
+        echo "JNA_JAR=$RUNNER_TEMP/jna.jar" >>"$GITHUB_ENV"
+        echo "JAVA_HOME=$JAVA_HOME_21_X64" >>"$GITHUB_ENV"
+        echo "$JAVA_HOME_21_X64/bin" >>"$GITHUB_PATH"

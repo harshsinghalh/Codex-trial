@@ -1,0 +1,139 @@
+dependencies {
+    implementation project(':core:designsystem')
+    implementation project(':core:navigation')
+    implementation project(':core:engine-bridge')
+    implementation project(':core:media')
+    implementation project(':core:work')
+    implementation project(':core:security')
+    implementation project(':feature:auth')
+    implementation project(":feature:documents")
+    implementation libs.biometric
+}
+android {
+    ndkVersion = "29.0.14206865"
+    defaultConfig {
+        applicationId = 'io.huly.android'
+        manifestPlaceholders = [appAuthRedirectScheme: "io.huly.android"]
+        targetSdk = 36
+        versionCode = 4
+        versionName = '0.1.2'
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    flavorDimensions += 'distribution'
+    productFlavors {
+        foss { dimension 'distribution' }
+        play { dimension 'distribution' }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug'; manifestPlaceholders = [appAuthRedirectScheme: "io.huly.android.debug"] }
+        release {
+            // The SDK's blanket JNA rule retains the desktop AWT adapter. Our Android-specific
+            // rules below retain the SDK contracts and preserve the AWT discard assertion.
+            optimization {
+                keepRules { rules -> rules.ignoreFrom("io.livekit:livekit-android") }
+            }
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro', 'livekit.pro'
+        }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+            keepDebugSymbols += ['**/libhuly_uniffi.so', '**/libjnidispatch.so']
+        }
+        resources.excludes += ['META-INF/AL2.0', 'META-INF/LGPL2.1']
+    }
+}
+dependencies {
+    implementation project(':feature:command')
+    implementation project(':feature:tracker')
+    implementation project(':feature:crm-hr')
+    implementation project(':feature:drive')
+    implementation project(':feature:inbox')
+    implementation project(':feature:chunter')
+}
+// Opt in per self-hosted domain. The server must publish the matching asset links.
+def linkHost = providers.gradleProperty("hulyAppLinkHost").orNull
+if (linkHost != null) {
+    if (!(linkHost ==~ /(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}/)) {
+        throw new GradleException("hulyAppLinkHost must be a lowercase DNS hostname")
+    }
+    android.defaultConfig.manifestPlaceholders.hulyAppLinkHost = linkHost
+    android.sourceSets.debug.manifest.srcFile 'src/verifiedLinks/AndroidManifest.xml'
+    android.sourceSets.release.manifest.srcFile 'src/verifiedLinks/AndroidManifest.xml'
+}
+dependencies { implementation project(':feature:calendar-time') }
+
+dependencies {
+    androidTestImplementation platform(libs.compose.bom)
+    androidTestImplementation libs.livekit
+    androidTestImplementation "androidx.compose.ui:ui-test-junit4"
+    androidTestImplementation "androidx.compose.ui:ui-test-junit4-accessibility"
+    androidTestImplementation "androidx.test.espresso:espresso-accessibility:3.7.0"
+    androidTestImplementation "androidx.test.ext:junit:1.3.0"
+    androidTestImplementation "androidx.test:runner:1.7.0"
+}
+dependencies { implementation project(':feature:love') }
+
+// Client identifiers must match the distributor's application ID, including the debug suffix.
+def firebaseOptions = ['google_app_id', 'gcm_defaultSenderId', 'google_api_key', 'project_id']
+def supplied = firebaseOptions.findAll { providers.gradleProperty(it).isPresent() }
+if (supplied && supplied.size() != firebaseOptions.size()) {
+    throw new GradleException("Provide all four Play Firebase client identifiers or omit them all")
+}
+supplied.each { name ->
+    android.productFlavors.play.resValue 'string', name, providers.gradleProperty(name).get()
+}
+dependencies {
+    // Tink's JVM Protobuf duplicates LiveKit's Lite runtime. Android isolates its internal Protobuf classes.
+    fossImplementation('org.unifiedpush.android:connector:3.3.6') {
+        exclude group: 'com.google.crypto.tink', module: 'tink'
+    }
+    fossImplementation 'com.google.crypto.tink:tink-android:1.24.0'
+    playImplementation 'com.google.firebase:firebase-messaging:25.0.1'
+}
+tasks.register('verifyNotificationProviders') {
+    doLast {
+        ['fossDebug', 'playDebug', 'fossRelease', 'playRelease'].each { variant ->
+            def dist = variant.startsWith('foss') ? 'foss' : 'play'
+            def runtime = configurations.getByName(variant + 'RuntimeClasspath').incoming.resolutionResult
+            def unresolved = runtime.allDependencies.findAll { it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult }
+            if (unresolved) {
+                throw new GradleException("Unresolved dependencies for $variant", unresolved.first().failure)
+            }
+            def components = runtime.allComponents.collect { it.moduleVersion }.findAll { it != null }
+            def google = components.findAll { it.group in ['com.google.firebase', 'com.google.android.gms'] }
+            def distributor = components.findAll { it.group == 'org.unifiedpush.android' && it.name == 'connector' }
+            if (dist == 'foss' && (!google.empty || distributor.size() != 1)) {
+                throw new GradleException('FOSS requires UnifiedPush and excludes Firebase and Google Play services')
+            }
+            if (dist == 'play' && (!distributor.empty || !google.any { it.name == 'firebase-messaging' })) {
+                throw new GradleException('Play requires FCM and excludes the UnifiedPush connector')
+            }
+            println variant + ' verified notification provider dependencies'
+        }
+    }
+}
+
+apply plugin: 'androidx.baselineprofile'
+
+dependencies {
+    baselineProfile project(':baselineprofile')
+}
+baselineProfile {
+    mergeIntoMain = false
+    saveInSrc = true
+    automaticGenerationDuringBuild = false
+}
+
+// Profile collection and macrobenchmarks may clear their target. Never target an installed user app.
+androidComponents.finalizeDsl { dsl ->
+    ['nonMinifiedRelease', 'benchmarkRelease'].each { name ->
+        def type = dsl.buildTypes.getByName(name)
+        type.applicationIdSuffix = '.benchmark'
+        type.manifestPlaceholders['appAuthRedirectScheme'] = 'io.huly.android.benchmark'
+        type.signingConfig = dsl.signingConfigs.getByName('debug')
+    }
+}

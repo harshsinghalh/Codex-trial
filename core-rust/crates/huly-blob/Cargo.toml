@@ -1,0 +1,20 @@
+[package]
+name = "huly-blob"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+httpdate = "1"
+serde_json.workspace = true
+huly-rpc = {path = "../huly-rpc"}
+reqwest.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+futures-util.workspace = true
+url.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

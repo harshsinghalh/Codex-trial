@@ -1,0 +1,83 @@
+buildscript {
+    repositories {
+        google { content { includeGroupByRegex('com\\.android.*'); includeGroupByRegex('androidx\\..*'); includeGroup('com.google.testing.platform') } }
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.android.tools.build:gradle:${libs.versions.agp.get()}"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${libs.versions.kotlin.get()}"
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${libs.versions.kotlin.get()}"
+        classpath "androidx.benchmark:benchmark-baseline-profile-gradle-plugin:1.4.1"
+    }
+}
+
+subprojects { module ->
+    if (module.path in [':core', ':feature', ':baselineprofile']) return
+    def isApp = module.path == ':app'
+    def hasUi = !(module.name in ['work', 'security', 'engine-bridge'])
+    apply plugin: isApp ? 'com.android.application' : 'com.android.library'
+    apply plugin: 'org.jetbrains.kotlin.android'
+    if (hasUi) {
+        apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+        composeCompiler {
+            reportsDestination = layout.buildDirectory.dir('compose/reports')
+            metricsDestination = layout.buildDirectory.dir('compose/metrics')
+        }
+    }
+    android {
+        namespace = 'io.huly.android' + (isApp ? '' : module.path.replace(':', '.').replace('-', ''))
+        compileSdk = 36
+        defaultConfig { minSdk = 26 }
+        compileOptions {
+            sourceCompatibility = JavaVersion.VERSION_17
+            targetCompatibility = JavaVersion.VERSION_17
+        }
+        if (hasUi) buildFeatures { compose = true }
+        testOptions { unitTests.all { maxParallelForks = 1 } }
+    }
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+            allWarningsAsErrors = true
+        }
+    }
+    dependencies {
+        implementation libs.androidx
+        implementation libs.coroutines
+        implementation libs.immutable
+        if (hasUi) {
+            implementation platform(libs.compose.bom)
+            implementation libs.foundation
+            implementation libs.material
+            implementation libs.ui
+            implementation libs.activity
+            implementation libs.lifecycle
+            implementation libs.viewmodel
+        }
+        testImplementation libs.junit
+        testImplementation libs.json
+    }
+}
+project(':core') {
+    tasks.register('testDebugUnitTest') {
+        dependsOn rootProject.subprojects.findAll {
+            it.path.startsWith(':core:') || it.path.startsWith(':feature:')
+        }.collect { it.path + ':testDebugUnitTest' }
+    }
+}
+configurations { detektTool; ktlintTool }
+dependencies {
+    detektTool('io.gitlab.arturbosch.detekt:detekt-cli:1.23.8:all') { transitive = false }
+    ktlintTool('com.pinterest.ktlint:ktlint-cli:1.7.1:all') { transitive = false }
+}
+def sources = fileTree('.') { include '**/src/**/*.kt'; exclude '**/build/**' }
+tasks.register('detekt', JavaExec) {
+    classpath = configurations.detektTool
+    mainClass = 'io.gitlab.arturbosch.detekt.cli.Main'
+    args '--input', sources.files.join(','), '--config', 'detekt.yml', '--build-upon-default-config'
+}
+tasks.register('ktlintCheck', JavaExec) {
+    classpath = configurations.ktlintTool
+    mainClass = 'com.pinterest.ktlint.Main'
+    args sources.files.collect { it.absolutePath }
+}

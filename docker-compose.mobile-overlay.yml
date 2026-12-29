@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: EPL-2.0
+services:
+  mobile-gateway:
+    build:
+      context: ${MOBILE_SOURCE:?Absolute path to this checkout}
+      dockerfile: backend-mobile-gateway/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      transactor:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${MOBILE_PORT:-8877}:8877"
+    networks: [huly_net]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    volumes:
+      - mobile_registry:/var/lib/huly-mobile
+      - type: bind
+        source: ${MOBILE_SECRETS:?Absolute path to the operator-managed secret directory}
+        target: /run/huly-mobile
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      HULY_SECRET_FILE: /run/huly-mobile/huly-secret
+      GATEWAY_KEY_FILE: /run/huly-mobile/registry.key
+      HULY_FRONT_URL: ${HULY_FRONT_URL:?HTTPS front URL}
+      HULY_TRANSACTOR_URL: ${HULY_TRANSACTOR_URL:?WSS Transactor URL}
+      HULY_CA_FILE: ${HULY_CA_FILE:-}
+      KAFKA_BROKERS: ${KAFKA_BROKERS:-redpanda:9092}
+      KAFKA_TOPIC: ${KAFKA_TOPIC:-tx}
+      KAFKA_GROUP: ${KAFKA_GROUP:-huly-mobile-gateway}
+      KAFKA_CA_FILE: ${KAFKA_CA_FILE:-}
+      UNIFIEDPUSH_PREFIX: ${UNIFIEDPUSH_PREFIX:-}
+      FCM_SEND_URL: ${FCM_SEND_URL:-}
+      FCM_TOKEN_FILE: /run/huly-mobile/fcm-token
+      HULYLAKE_ORIGIN: ${HULYLAKE_ORIGIN:-}
+      HULYLAKE_IP: ${HULYLAKE_IP:-}
+volumes:
+  mobile_registry:

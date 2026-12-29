@@ -1,0 +1,20 @@
+dependencies {
+    implementation project(':core:security')
+    api(libs.jna) { artifact { type = 'aar' } }
+    implementation libs.verifier
+    implementation platform(libs.compose.bom)
+    implementation "androidx.compose.runtime:runtime"
+}
+def nativeDir = rootProject.file('../target/android')
+android.sourceSets.main.java.srcDir new File(nativeDir, 'kotlin')
+android.sourceSets.main.jniLibs.srcDir new File(nativeDir, 'jniLibs')
+tasks.register('checkNative', Exec) {
+    workingDir nativeDir
+    commandLine 'sha256sum', '-c', 'SHA256SUMS'
+}
+preBuild.dependsOn 'checkNative'
+dependencies {
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+}
+android.defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

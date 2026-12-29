@@ -1,0 +1,224 @@
+[
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": false,
+    "data": {
+      "method": "login",
+      "params": {
+        "email": "test@example.invalid",
+        "password": "test-password"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": false,
+    "data": {
+      "method": "signUp",
+      "params": {
+        "email": "test@example.invalid",
+        "password": "test-password",
+        "firstName": "First",
+        "lastName": "Last"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": false,
+    "data": {
+      "method": "loginOtp",
+      "params": {
+        "email": "test@example.invalid"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": false,
+    "data": {
+      "method": "validateOtp",
+      "params": {
+        "email": "test@example.invalid",
+        "code": "123456"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": false,
+    "data": {
+      "method": "requestPasswordReset",
+      "params": {
+        "email": "test@example.invalid"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "getUserWorkspaces",
+      "params": {}
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "selectWorkspace",
+      "params": {
+        "workspaceUrl": "engineering",
+        "kind": "external",
+        "externalRegions": []
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "createWorkspace",
+      "params": {
+        "workspaceName": "engineering",
+        "region": "region"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "getLoginInfoByToken",
+      "params": {}
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "changePassword",
+      "params": {
+        "oldPassword": "old",
+        "newPassword": "new"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "requestPasswordSetup",
+      "params": {}
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "sendInvite",
+      "params": {
+        "email": "test@example.invalid",
+        "role": "USER"
+      }
+    }
+  },
+  {
+    "path": "/account",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "getLoginWithWorkspaceInfo",
+      "params": {}
+    }
+  },
+  {
+    "path": "/rpc/workspace%7Cdocument%3Aclass%3ADocument%7Cdoc%7Ccontent",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "getContent",
+      "payload": {
+        "source": "source"
+      }
+    }
+  },
+  {
+    "path": "/rpc/workspace%7Cdocument%3Aclass%3ADocument%7Cdoc%7Ccontent",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "createContent",
+      "payload": {
+        "content": {
+          "content": "value"
+        }
+      }
+    }
+  },
+  {
+    "path": "/rpc/workspace%7Cdocument%3Aclass%3ADocument%7Cdoc%7Ccontent",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "method": "updateContent",
+      "payload": {
+        "content": {
+          "content": "value"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/v1/request/communication/findMessagesMeta/workspace?params=%7B%22limit%22%3A10%7D",
+    "http": "GET",
+    "authenticated": true
+  },
+  {
+    "path": "/api/v1/request/communication/findMessagesGroups/workspace?params=%7B%22limit%22%3A10%7D",
+    "http": "GET",
+    "authenticated": true
+  },
+  {
+    "path": "/api/v1/request/communication/findNotificationContexts/workspace?params=%7B%22limit%22%3A10%7D",
+    "http": "GET",
+    "authenticated": true
+  },
+  {
+    "path": "/api/v1/request/communication/findNotifications/workspace?params=%7B%22limit%22%3A10%7D",
+    "http": "GET",
+    "authenticated": true
+  },
+  {
+    "path": "/api/v1/tx/workspace",
+    "http": "POST",
+    "authenticated": true,
+    "data": {
+      "_id": "domain-tx",
+      "_class": "core:class:TxDomainEvent",
+      "space": "core:space:Tx",
+      "objectSpace": "core:space:Tx",
+      "domain": "communication",
+      "event": {
+        "type": "removePatch",
+        "cardId": "channel",
+        "messageId": "message",
+        "socialId": "sender"
+      },
+      "modifiedBy": "sender",
+      "modifiedOn": 1700000000000
+    }
+  }
+]

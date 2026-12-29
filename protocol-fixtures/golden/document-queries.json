@@ -1,0 +1,1561 @@
+{
+  "classes": [
+    [
+      "tracker:class:Issue"
+    ],
+    [
+      "example:class:Escalation",
+      "tracker:class:Issue"
+    ],
+    [
+      "contact:class:Person"
+    ],
+    [
+      "tracker:class:Project"
+    ],
+    [
+      "chunter:class:ChatMessage"
+    ]
+  ],
+  "issue": "tracker:class:Issue",
+  "documents": [
+    {
+      "_class": "tracker:class:Issue",
+      "_id": "a",
+      "space": "sample",
+      "modifiedOn": 1,
+      "title": "Build Login",
+      "owner": "u1",
+      "points": 0,
+      "tags": [
+        "mobile",
+        "priority"
+      ],
+      "note": null,
+      "parts": [
+        {
+          "name": "draft",
+          "labels": [
+            "new"
+          ]
+        },
+        {
+          "name": "review",
+          "labels": [
+            "open",
+            "new"
+          ]
+        }
+      ]
+    },
+    {
+      "_class": "example:class:Escalation",
+      "_id": "b",
+      "space": "sample",
+      "modifiedOn": 1,
+      "title": "BUILD audit",
+      "owner": "u2",
+      "points": 4,
+      "tags": [
+        "mobile"
+      ],
+      "note": "",
+      "parts": []
+    },
+    {
+      "_class": "tracker:class:Issue",
+      "_id": "c",
+      "space": "sample",
+      "modifiedOn": 1,
+      "title": "Release",
+      "owner": "u1",
+      "tags": [],
+      "parts": [
+        {
+          "name": "ship",
+          "labels": []
+        }
+      ]
+    },
+    {
+      "_class": "tracker:class:Issue",
+      "_id": "d",
+      "space": "sample",
+      "modifiedOn": 1,
+      "title": "Build audit",
+      "owner": "u2",
+      "points": null,
+      "tags": [
+        "ops"
+      ],
+      "parts": []
+    },
+    {
+      "_class": "contact:class:Person",
+      "_id": "u1",
+      "space": "sample",
+      "modifiedOn": 1,
+      "name": "Sana",
+      "team": "p1"
+    },
+    {
+      "_class": "contact:class:Person",
+      "_id": "u2",
+      "space": "sample",
+      "modifiedOn": 1,
+      "name": "Ravi",
+      "team": "p2"
+    },
+    {
+      "_class": "tracker:class:Project",
+      "_id": "p1",
+      "space": "sample",
+      "modifiedOn": 1,
+      "title": "Docs"
+    },
+    {
+      "_class": "tracker:class:Project",
+      "_id": "p2",
+      "space": "sample",
+      "modifiedOn": 1,
+      "title": "Mobile"
+    },
+    {
+      "_class": "chunter:class:ChatMessage",
+      "_id": "m1",
+      "space": "sample",
+      "modifiedOn": 1,
+      "attachedTo": "a",
+      "author": "u2",
+      "links": [
+        "a",
+        "c"
+      ],
+      "body": "opened"
+    },
+    {
+      "_class": "chunter:class:ChatMessage",
+      "_id": "m2",
+      "space": "sample",
+      "modifiedOn": 1,
+      "attachedTo": "a",
+      "author": "u1",
+      "links": [
+        "c"
+      ],
+      "body": "reviewed"
+    },
+    {
+      "_class": "chunter:class:ChatMessage",
+      "_id": "m3",
+      "space": "sample",
+      "modifiedOn": 1,
+      "attachedTo": "b",
+      "author": "u1",
+      "links": [
+        "d"
+      ],
+      "body": "shipped"
+    }
+  ],
+  "cases": [
+    {
+      "filter": {
+        "note": null
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "note": {
+          "$ne": null
+        }
+      },
+      "options": {},
+      "ids": [
+        "b"
+      ]
+    },
+    {
+      "filter": {
+        "note": {
+          "$exists": true
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "filter": {
+        "note": {
+          "$exists": false
+        }
+      },
+      "options": {},
+      "ids": [
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "points": null
+      },
+      "options": {},
+      "ids": [
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$ne": null
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$exists": true
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$exists": false
+        }
+      },
+      "options": {},
+      "ids": [
+        "c"
+      ]
+    },
+    {
+      "filter": {
+        "parts.name": null
+      },
+      "options": {},
+      "ids": []
+    },
+    {
+      "filter": {
+        "parts.name": {
+          "$ne": null
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "parts.name": {
+          "$exists": true
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "parts.name": {
+          "$exists": false
+        }
+      },
+      "options": {},
+      "ids": []
+    },
+    {
+      "filter": {
+        "parts.0.name": null
+      },
+      "options": {},
+      "ids": [
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "parts.0.name": {
+          "$ne": null
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "filter": {
+        "parts.0.name": {
+          "$exists": true
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "filter": {
+        "parts.0.name": {
+          "$exists": false
+        }
+      },
+      "options": {},
+      "ids": [
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$size": 0
+        }
+      },
+      "options": {},
+      "ids": [
+        "c"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$size": 1
+        }
+      },
+      "options": {},
+      "ids": [
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$size": 2
+        }
+      },
+      "options": {},
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$size": {
+            "$gt": 0
+          }
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$size": {
+            "$gte": 2
+          }
+        }
+      },
+      "options": {},
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$size": {
+            "$lt": 2
+          }
+        }
+      },
+      "options": {},
+      "ids": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$size": {
+            "$lte": 1
+          }
+        }
+      },
+      "options": {},
+      "ids": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$ne": "mobile"
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$ne": [
+            "mobile"
+          ]
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "tags": {
+          "$all": [
+            "mobile",
+            "priority"
+          ]
+        }
+      },
+      "options": {},
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "filter": {
+        "parts.name": "review"
+      },
+      "options": {},
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "filter": {
+        "parts.0.name": "draft"
+      },
+      "options": {},
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "filter": {
+        "parts.labels": {
+          "$in": [
+            "open"
+          ]
+        }
+      },
+      "options": {},
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "filter": {
+        "parts.labels": {
+          "$size": 3
+        }
+      },
+      "options": {},
+      "ids": [
+        "a"
+      ]
+    },
+    {
+      "filter": {
+        "parts.name": {
+          "$nin": [
+            "ship",
+            "review"
+          ]
+        }
+      },
+      "options": {},
+      "ids": [
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "title": {
+          "$regex": {
+            "$regex": "^build ",
+            "$options": "i"
+          }
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "title": {
+          "$regex": {
+            "$regex": "^Build",
+            "$options": ""
+          }
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "title": {
+          "$like": "%AUDIT"
+        }
+      },
+      "options": {},
+      "ids": [
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$lt": 2
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$gte": 0
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$lte": 0
+        }
+      },
+      "options": {},
+      "ids": [
+        "a",
+        "d"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$in": [
+            "4"
+          ]
+        }
+      },
+      "options": {},
+      "ids": [
+        "b"
+      ]
+    },
+    {
+      "filter": {
+        "points": {
+          "$nin": [
+            null,
+            "0"
+          ]
+        }
+      },
+      "options": {},
+      "ids": [
+        "b"
+      ]
+    },
+    {
+      "filter": {
+        "$lookup.owner.name": "Ravi"
+      },
+      "options": {
+        "lookup": {
+          "owner": "contact:class:Person"
+        }
+      },
+      "ids": [
+        "b",
+        "d"
+      ],
+      "resolved": [
+        {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u2",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Ravi",
+            "team": "p2"
+          }
+        },
+        {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u2",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Ravi",
+            "team": "p2"
+          }
+        }
+      ]
+    },
+    {
+      "filter": {
+        "$lookup.owner.$lookup.team.title": "Docs"
+      },
+      "options": {
+        "lookup": {
+          "owner": [
+            "contact:class:Person",
+            {
+              "team": "tracker:class:Project"
+            }
+          ]
+        }
+      },
+      "ids": [
+        "a",
+        "c"
+      ],
+      "resolved": [
+        {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u1",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Sana",
+            "team": "p1",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p1",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Docs"
+              }
+            }
+          }
+        },
+        {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u1",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Sana",
+            "team": "p1",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p1",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Docs"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "filter": {
+        "$lookup.replies.body": "reviewed"
+      },
+      "options": {
+        "lookup": {
+          "_id": {
+            "replies": "chunter:class:ChatMessage",
+            "linked": [
+              "chunter:class:ChatMessage",
+              "links"
+            ]
+          }
+        }
+      },
+      "ids": [
+        "a"
+      ],
+      "resolved": [
+        {
+          "replies": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m1",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u2",
+              "links": [
+                "a",
+                "c"
+              ],
+              "body": "opened"
+            },
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m2",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u1",
+              "links": [
+                "c"
+              ],
+              "body": "reviewed"
+            }
+          ],
+          "linked": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m1",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u2",
+              "links": [
+                "a",
+                "c"
+              ],
+              "body": "opened"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "filter": {
+        "$lookup.linked": {
+          "$size": 0
+        }
+      },
+      "options": {
+        "lookup": {
+          "_id": {
+            "replies": "chunter:class:ChatMessage",
+            "linked": [
+              "chunter:class:ChatMessage",
+              "links"
+            ]
+          }
+        }
+      },
+      "ids": [
+        "b"
+      ],
+      "resolved": [
+        {
+          "replies": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m3",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "b",
+              "author": "u1",
+              "links": [
+                "d"
+              ],
+              "body": "shipped"
+            }
+          ],
+          "linked": []
+        }
+      ]
+    },
+    {
+      "filter": {},
+      "options": {
+        "lookup": {
+          "owner": [
+            "contact:class:Person",
+            {
+              "team": "tracker:class:Project"
+            }
+          ],
+          "_id": {
+            "replies": "chunter:class:ChatMessage",
+            "linked": [
+              "chunter:class:ChatMessage",
+              "links"
+            ]
+          }
+        },
+        "sort": {
+          "$lookup.owner.name": 1,
+          "_id": -1
+        },
+        "limit": 3
+      },
+      "ids": [
+        "d",
+        "b",
+        "c"
+      ],
+      "resolved": [
+        {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u2",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Ravi",
+            "team": "p2",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p2",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Mobile"
+              }
+            }
+          },
+          "replies": [],
+          "linked": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m3",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "b",
+              "author": "u1",
+              "links": [
+                "d"
+              ],
+              "body": "shipped"
+            }
+          ]
+        },
+        {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u2",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Ravi",
+            "team": "p2",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p2",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Mobile"
+              }
+            }
+          },
+          "replies": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m3",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "b",
+              "author": "u1",
+              "links": [
+                "d"
+              ],
+              "body": "shipped"
+            }
+          ],
+          "linked": []
+        },
+        {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u1",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Sana",
+            "team": "p1",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p1",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Docs"
+              }
+            }
+          },
+          "replies": [],
+          "linked": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m1",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u2",
+              "links": [
+                "a",
+                "c"
+              ],
+              "body": "opened"
+            },
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m2",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u1",
+              "links": [
+                "c"
+              ],
+              "body": "reviewed"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "projection": {
+    "path": "foundations/server/packages/postgres/src/utils.ts",
+    "sha256": "01170a77405159671c00287d92fda41e47cb1c140eda23863308066842e1b6f9",
+    "row": {
+      "title": "offline",
+      "details": {
+        "color": "red",
+        "meta": {
+          "count": 3,
+          "star": true
+        }
+      },
+      "done": false
+    },
+    "cases": [
+      {
+        "projection": {
+          "title": 1
+        },
+        "data": {
+          "title": "offline"
+        }
+      },
+      {
+        "projection": {
+          "done": 0
+        },
+        "data": {
+          "title": "offline",
+          "details": {
+            "color": "red",
+            "meta": {
+              "count": 3,
+              "star": true
+            }
+          }
+        }
+      },
+      {
+        "projection": {
+          "details.meta.count": 1
+        },
+        "data": {
+          "details": {
+            "meta": {
+              "count": 3
+            }
+          }
+        }
+      },
+      {
+        "projection": {
+          "details.meta.star": 0
+        },
+        "data": {
+          "title": "offline",
+          "details": {
+            "color": "red",
+            "meta": {
+              "count": 3
+            }
+          },
+          "done": false
+        }
+      },
+      {
+        "projection": {
+          "title": 1,
+          "details.color": 1,
+          "done": 0
+        },
+        "data": {
+          "title": "offline",
+          "details": {
+            "color": "red"
+          }
+        }
+      },
+      {
+        "projection": {
+          "details.color": 0
+        },
+        "data": {
+          "title": "offline",
+          "details": {
+            "meta": {
+              "count": 3,
+              "star": true
+            }
+          },
+          "done": false
+        }
+      },
+      {
+        "projection": {
+          "details": 1
+        },
+        "data": {
+          "details": {
+            "color": "red",
+            "meta": {
+              "count": 3,
+              "star": true
+            }
+          }
+        }
+      },
+      {
+        "projection": {
+          "unknown": 1
+        },
+        "data": {}
+      }
+    ]
+  },
+  "compact": {
+    "path": "foundations/server/packages/middleware/src/lookup.ts",
+    "sha256": "28ac079e8be2f9c619572d5f2bc8cdb377c66428e4478d7b6476d5664572f189",
+    "request": [
+      "tracker:class:Issue",
+      {
+        "space": "sample",
+        "modifiedOn": 1
+      },
+      {
+        "lookup": {
+          "owner": [
+            "contact:class:Person",
+            {
+              "team": "tracker:class:Project"
+            }
+          ],
+          "_id": {
+            "replies": "chunter:class:ChatMessage",
+            "linked": [
+              "chunter:class:ChatMessage",
+              "links"
+            ]
+          }
+        },
+        "sort": {
+          "_id": 1
+        },
+        "limit": 4
+      }
+    ],
+    "full": [
+      {
+        "_class": "tracker:class:Issue",
+        "_id": "a",
+        "space": "sample",
+        "modifiedOn": 1,
+        "title": "Build Login",
+        "owner": "u1",
+        "points": 0,
+        "tags": [
+          "mobile",
+          "priority"
+        ],
+        "note": null,
+        "parts": [
+          {
+            "name": "draft",
+            "labels": [
+              "new"
+            ]
+          },
+          {
+            "name": "review",
+            "labels": [
+              "open",
+              "new"
+            ]
+          }
+        ],
+        "$lookup": {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u1",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Sana",
+            "team": "p1",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p1",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Docs"
+              }
+            }
+          },
+          "replies": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m1",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u2",
+              "links": [
+                "a",
+                "c"
+              ],
+              "body": "opened"
+            },
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m2",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u1",
+              "links": [
+                "c"
+              ],
+              "body": "reviewed"
+            }
+          ],
+          "linked": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m1",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u2",
+              "links": [
+                "a",
+                "c"
+              ],
+              "body": "opened"
+            }
+          ]
+        }
+      },
+      {
+        "_class": "example:class:Escalation",
+        "_id": "b",
+        "space": "sample",
+        "modifiedOn": 1,
+        "title": "BUILD audit",
+        "owner": "u2",
+        "points": 4,
+        "tags": [
+          "mobile"
+        ],
+        "note": "",
+        "parts": [],
+        "$lookup": {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u2",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Ravi",
+            "team": "p2",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p2",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Mobile"
+              }
+            }
+          },
+          "replies": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m3",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "b",
+              "author": "u1",
+              "links": [
+                "d"
+              ],
+              "body": "shipped"
+            }
+          ],
+          "linked": []
+        }
+      },
+      {
+        "_class": "tracker:class:Issue",
+        "_id": "c",
+        "space": "sample",
+        "modifiedOn": 1,
+        "title": "Release",
+        "owner": "u1",
+        "tags": [],
+        "parts": [
+          {
+            "name": "ship",
+            "labels": []
+          }
+        ],
+        "$lookup": {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u1",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Sana",
+            "team": "p1",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p1",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Docs"
+              }
+            }
+          },
+          "replies": [],
+          "linked": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m1",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u2",
+              "links": [
+                "a",
+                "c"
+              ],
+              "body": "opened"
+            },
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m2",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "a",
+              "author": "u1",
+              "links": [
+                "c"
+              ],
+              "body": "reviewed"
+            }
+          ]
+        }
+      },
+      {
+        "_class": "tracker:class:Issue",
+        "_id": "d",
+        "space": "sample",
+        "modifiedOn": 1,
+        "title": "Build audit",
+        "owner": "u2",
+        "points": null,
+        "tags": [
+          "ops"
+        ],
+        "parts": [],
+        "$lookup": {
+          "owner": {
+            "_class": "contact:class:Person",
+            "_id": "u2",
+            "space": "sample",
+            "modifiedOn": 1,
+            "name": "Ravi",
+            "team": "p2",
+            "$lookup": {
+              "team": {
+                "_class": "tracker:class:Project",
+                "_id": "p2",
+                "space": "sample",
+                "modifiedOn": 1,
+                "title": "Mobile"
+              }
+            }
+          },
+          "replies": [],
+          "linked": [
+            {
+              "_class": "chunter:class:ChatMessage",
+              "_id": "m3",
+              "space": "sample",
+              "modifiedOn": 1,
+              "attachedTo": "b",
+              "author": "u1",
+              "links": [
+                "d"
+              ],
+              "body": "shipped"
+            }
+          ]
+        }
+      }
+    ],
+    "response": {
+      "dataType": "TotalArray",
+      "total": 4,
+      "value": [
+        {
+          "_class": "tracker:class:Issue",
+          "_id": "a",
+          "title": "Build Login",
+          "owner": "u1",
+          "points": 0,
+          "tags": [
+            "mobile",
+            "priority"
+          ],
+          "note": null,
+          "parts": [
+            {
+              "name": "draft",
+              "labels": [
+                "new"
+              ]
+            },
+            {
+              "name": "review",
+              "labels": [
+                "open",
+                "new"
+              ]
+            }
+          ],
+          "$lookup": {
+            "owner": 1,
+            "replies": [
+              2,
+              3
+            ],
+            "linked": [
+              2
+            ]
+          }
+        },
+        {
+          "_class": "example:class:Escalation",
+          "_id": "b",
+          "title": "BUILD audit",
+          "owner": "u2",
+          "points": 4,
+          "tags": [
+            "mobile"
+          ],
+          "note": "",
+          "parts": [],
+          "$lookup": {
+            "owner": 4,
+            "replies": [
+              5
+            ],
+            "linked": []
+          }
+        },
+        {
+          "_class": "tracker:class:Issue",
+          "_id": "c",
+          "title": "Release",
+          "owner": "u1",
+          "tags": [],
+          "parts": [
+            {
+              "name": "ship",
+              "labels": []
+            }
+          ],
+          "$lookup": {
+            "owner": 1,
+            "replies": [],
+            "linked": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "_class": "tracker:class:Issue",
+          "_id": "d",
+          "title": "Build audit",
+          "owner": "u2",
+          "points": null,
+          "tags": [
+            "ops"
+          ],
+          "parts": [],
+          "$lookup": {
+            "owner": 4,
+            "replies": [],
+            "linked": [
+              5
+            ]
+          }
+        }
+      ],
+      "lookupMap": {
+        "1": {
+          "_class": "contact:class:Person",
+          "_id": "u1",
+          "space": "sample",
+          "modifiedOn": 1,
+          "name": "Sana",
+          "team": "p1",
+          "$lookup": {
+            "team": {
+              "_class": "tracker:class:Project",
+              "_id": "p1",
+              "space": "sample",
+              "modifiedOn": 1,
+              "title": "Docs"
+            }
+          }
+        },
+        "2": {
+          "_class": "chunter:class:ChatMessage",
+          "_id": "m1",
+          "space": "sample",
+          "modifiedOn": 1,
+          "attachedTo": "a",
+          "author": "u2",
+          "links": [
+            "a",
+            "c"
+          ],
+          "body": "opened"
+        },
+        "3": {
+          "_class": "chunter:class:ChatMessage",
+          "_id": "m2",
+          "space": "sample",
+          "modifiedOn": 1,
+          "attachedTo": "a",
+          "author": "u1",
+          "links": [
+            "c"
+          ],
+          "body": "reviewed"
+        },
+        "4": {
+          "_class": "contact:class:Person",
+          "_id": "u2",
+          "space": "sample",
+          "modifiedOn": 1,
+          "name": "Ravi",
+          "team": "p2",
+          "$lookup": {
+            "team": {
+              "_class": "tracker:class:Project",
+              "_id": "p2",
+              "space": "sample",
+              "modifiedOn": 1,
+              "title": "Mobile"
+            }
+          }
+        },
+        "5": {
+          "_class": "chunter:class:ChatMessage",
+          "_id": "m3",
+          "space": "sample",
+          "modifiedOn": 1,
+          "attachedTo": "b",
+          "author": "u1",
+          "links": [
+            "d"
+          ],
+          "body": "shipped"
+        }
+      }
+    }
+  }
+}

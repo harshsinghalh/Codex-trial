@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: EPL-2.0
+// Run the same Bundletool dependency the Android Gradle Plugin used to package this build.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def pluginClasspath = project.buildscript.configurations.classpath
+    ['foss', 'play'].each { flavor ->
+        def variant = flavor.capitalize() + 'Release'
+        def file = project.project(':app').layout.buildDirectory.file(
+            "outputs/bundle/${flavor}Release/app-${flavor}-release.aab"
+        )
+        project.tasks.register("validate${variant}Bundle", JavaExec) {
+            dependsOn ":app:bundle${variant}", ":app:assemble${variant}"
+            classpath(pluginClasspath)
+            mainClass = 'com.android.tools.build.bundletool.BundleToolMain'
+            args 'validate', "--bundle=${file.get().asFile.absolutePath}"
+        }
+    }
+}

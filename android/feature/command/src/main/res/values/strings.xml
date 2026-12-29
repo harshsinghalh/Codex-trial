@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: EPL-2.0 -->
+<resources>
+    <string name="palette_create">Create issue in a project</string>
+    <string name="palette_timer">Start timer</string>
+    <string name="palette_channels">Jump to channel</string>
+    <string name="palette_inbox">Open inbox</string>
+    <string name="palette_switch">Switch workspace</string>
+    <string name="palette_toggle">Toggle offline mode</string>
+    <string name="palette_failed">Search unavailable</string>
+    <string name="palette_server_failed">Server unavailable · Local results only</string>
+    <string name="palette_local_failed">Local search unavailable</string>
+    <string name="palette_server_only">Local search unavailable · Server results only</string>
+    <string name="palette_both_pending">Searching workspace…</string>
+    <string name="palette_local_pending">Searching this device…</string>
+    <string name="palette_server_pending">Searching server…</string>
+    <string name="palette_empty_local">No local matches</string>
+    <string name="palette_empty">No matches</string>
+    <string name="palette_offline">Offline · Local results only</string>
+    <string name="palette_search">Search workspace</string>
+    <string name="palette_close">Close</string>
+    <string name="palette_issue">Issue</string>
+    <string name="palette_document">Document</string>
+    <string name="palette_channel">Channel</string>
+    <string name="palette_message">Message</string>
+    <string name="palette_file">File</string>
+    <string name="palette_project">Project</string>
+    <string name="palette_person">Person</string>
+    <string name="palette_employee">Employee</string>
+    <string name="palette_folder">Folder</string>
+    <string name="palette_event">Event</string>
+    <string name="palette_team">Team</string>
+    <string name="palette_contact">Contact</string>
+</resources>

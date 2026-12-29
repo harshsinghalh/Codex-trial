@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: EPL-2.0 -->
+<resources>
+    <string name="palette_create">إنشاء مهمة في مشروع</string>
+    <string name="palette_timer">بدء المؤقت</string>
+    <string name="palette_channels">الانتقال إلى قناة</string>
+    <string name="palette_inbox">فتح صندوق الوارد</string>
+    <string name="palette_switch">تبديل مساحة العمل</string>
+    <string name="palette_toggle">تبديل وضع عدم الاتصال</string>
+    <string name="palette_failed">البحث غير متاح</string>
+    <string name="palette_server_failed">الخادم غير متاح · النتائج المحلية فقط</string>
+    <string name="palette_local_failed">البحث المحلي غير متاح</string>
+    <string name="palette_server_only">البحث المحلي غير متاح · نتائج الخادم فقط</string>
+    <string name="palette_both_pending">جارٍ البحث في مساحة العمل…</string>
+    <string name="palette_local_pending">جارٍ البحث على هذا الجهاز…</string>
+    <string name="palette_server_pending">جارٍ البحث على الخادم…</string>
+    <string name="palette_empty_local">لا توجد نتائج محلية</string>
+    <string name="palette_empty">لا توجد نتائج</string>
+    <string name="palette_offline">دون اتصال · النتائج المحلية فقط</string>
+    <string name="palette_search">البحث في مساحة العمل</string>
+    <string name="palette_close">إغلاق</string>
+    <string name="palette_issue">مهمة</string>
+    <string name="palette_document">مستند</string>
+    <string name="palette_channel">قناة</string>
+    <string name="palette_message">رسالة</string>
+    <string name="palette_file">ملف</string>
+    <string name="palette_project">مشروع</string>
+    <string name="palette_person">شخص</string>
+    <string name="palette_employee">موظف</string>
+    <string name="palette_folder">مجلد</string>
+    <string name="palette_event">حدث</string>
+    <string name="palette_team">فريق</string>
+    <string name="palette_contact">جهة اتصال</string>
+</resources>

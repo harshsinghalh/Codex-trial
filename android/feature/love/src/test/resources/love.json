@@ -1,0 +1,136 @@
+{
+  "rooms": [
+    {
+      "name": "Video",
+      "id": 0
+    },
+    {
+      "name": "Audio",
+      "id": 1
+    },
+    {
+      "name": "Reception",
+      "id": 2
+    }
+  ],
+  "access": [
+    {
+      "name": "Open",
+      "id": 0
+    },
+    {
+      "name": "Knock",
+      "id": 1
+    },
+    {
+      "name": "DND",
+      "id": 2
+    }
+  ],
+  "participants": [
+    {
+      "_id": "attendee-1",
+      "person": "member",
+      "room": "blue",
+      "modifiedOn": 10
+    },
+    {
+      "_id": "attendee-2",
+      "person": "assistant",
+      "room": "blue",
+      "modifiedOn": 20
+    },
+    {
+      "_id": "attendee-3",
+      "person": "assistant",
+      "room": "yellow",
+      "modifiedOn": 30
+    },
+    {
+      "_id": "attendee-4",
+      "person": "member",
+      "room": "yellow",
+      "modifiedOn": 40
+    }
+  ],
+  "visible": [
+    "attendee-4",
+    "attendee-2",
+    "attendee-3"
+  ],
+  "request": {
+    "url": "https://tenant.invalid/prefix/love/getToken",
+    "method": "POST",
+    "contentType": "application/json",
+    "body": {
+      "roomName": "00000000-0000-4000-8000-000000000001_Design_शोध_room-7",
+      "_id": "member",
+      "participantName": "Lovelace,Ada"
+    }
+  },
+  "decisions": [
+    {
+      "name": "workspace member",
+      "allowed": true
+    },
+    {
+      "name": "no identity",
+      "allowed": false
+    },
+    {
+      "name": "different workspace",
+      "allowed": false
+    },
+    {
+      "name": "guest",
+      "allowed": false
+    },
+    {
+      "name": "read only",
+      "allowed": false
+    }
+  ],
+  "knock": [
+    {
+      "key": "00000000-0000-4000-8000-000000000001/love/join/request/room-7/member",
+      "data": {
+        "from": "member",
+        "meetingId": "room-7"
+      },
+      "ttl": 5
+    },
+    {
+      "key": "00000000-0000-4000-8000-000000000001/love/join/response/member/room-7",
+      "data": {
+        "accept": true,
+        "meetingId": "room-7"
+      },
+      "ttl": 2
+    },
+    {
+      "delete": "00000000-0000-4000-8000-000000000001/love/join/request/room-7/member"
+    }
+  ],
+  "invitation": [
+    {
+      "key": "00000000-0000-4000-8000-000000000001/love/invite/request/other/member/room-7",
+      "data": {
+        "from": "member",
+        "meetingId": "room-7"
+      },
+      "ttl": 5
+    },
+    {
+      "key": "00000000-0000-4000-8000-000000000001/love/invite/response/member/other/room-7",
+      "data": {
+        "accept": false,
+        "from": "other",
+        "meetingId": "room-7"
+      },
+      "ttl": 2
+    },
+    {
+      "delete": "00000000-0000-4000-8000-000000000001/love/invite/request/other/member/room-7"
+    }
+  ]
+}

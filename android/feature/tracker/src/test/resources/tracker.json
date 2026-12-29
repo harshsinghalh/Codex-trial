@@ -1,0 +1,226 @@
+{
+  "priorities": [
+    "NoPriority",
+    "Urgent",
+    "High",
+    "Medium",
+    "Low"
+  ],
+  "milestones": [
+    "Planned",
+    "InProgress",
+    "Completed",
+    "Canceled"
+  ],
+  "grouping": [
+    "Status",
+    "Assignee",
+    "Priority",
+    "Component",
+    "Milestone",
+    "NoGrouping"
+  ],
+  "ordering": [
+    "Status",
+    "Priority",
+    "LastUpdated",
+    "DueDate",
+    "Manual"
+  ],
+  "cases": [
+    {
+      "name": "Component",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "component": "old"
+        }
+      ],
+      "target": "target",
+      "changes": [
+        {
+          "id": "i0",
+          "patch": {
+            "component": "target"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Component",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "component": "old"
+        },
+        {
+          "_id": "i1",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "component": "old"
+        }
+      ],
+      "target": "target",
+      "changes": [
+        {
+          "id": "i0",
+          "patch": {
+            "component": "target"
+          }
+        },
+        {
+          "id": "i1",
+          "patch": {
+            "component": "target"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Component",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "component": "old"
+        },
+        {
+          "_id": "i1",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "component": "old"
+        }
+      ],
+      "target": null,
+      "changes": [
+        {
+          "id": "i0",
+          "patch": {
+            "component": null
+          }
+        },
+        {
+          "id": "i1",
+          "patch": {
+            "component": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Component",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "component": "old"
+        }
+      ],
+      "target": "old",
+      "changes": []
+    },
+    {
+      "name": "Milestone",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "milestone": "old"
+        }
+      ],
+      "target": "target",
+      "changes": [
+        {
+          "id": "i0",
+          "patch": {
+            "milestone": "target"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Milestone",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "milestone": "old"
+        },
+        {
+          "_id": "i1",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "milestone": "old"
+        }
+      ],
+      "target": "target",
+      "changes": [
+        {
+          "id": "i0",
+          "patch": {
+            "milestone": "target"
+          }
+        },
+        {
+          "id": "i1",
+          "patch": {
+            "milestone": "target"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Milestone",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "milestone": "old"
+        },
+        {
+          "_id": "i1",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "milestone": "old"
+        }
+      ],
+      "target": null,
+      "changes": [
+        {
+          "id": "i0",
+          "patch": {
+            "milestone": null
+          }
+        },
+        {
+          "id": "i1",
+          "patch": {
+            "milestone": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Milestone",
+      "issues": [
+        {
+          "_id": "i0",
+          "_class": "tracker:class:Issue",
+          "space": "p",
+          "milestone": "old"
+        }
+      ],
+      "target": "old",
+      "changes": []
+    }
+  ]
+}

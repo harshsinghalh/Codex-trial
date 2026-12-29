@@ -1,0 +1,14 @@
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable', 'Immutable']
+    ignoreDefaultParameters: true
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Composable', 'Test']
+style:
+  MagicNumber:
+    ignoreAnnotated: ['Composable', 'Test']
+    ignorePropertyDeclaration: true
+    ignoreEnums: true

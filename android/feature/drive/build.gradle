@@ -1,0 +1,25 @@
+dependencies {
+    implementation 'androidx.glance:glance-appwidget:1.1.1'
+    implementation 'androidx.media3:media3-exoplayer:1.8.0'
+    implementation 'androidx.media3:media3-ui:1.8.0'
+    implementation 'io.coil-kt.coil3:coil-compose:3.3.0'
+    implementation project(':feature:calendar-time')
+    implementation libs.work
+    implementation project(":core:work")
+    implementation project(":core:security")
+    implementation project(":feature:chunter")
+    implementation project(':core:designsystem')
+    api project(':core:engine-bridge')
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
+    testImplementation 'androidx.test:core:1.7.0'
+}
+android.testOptions.unitTests.includeAndroidResources = true
+android.testOptions.unitTests.all {
+    maxHeapSize = "1800m"
+    systemProperty "robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2"
+    ['javax.net.ssl.trustStore','javax.net.ssl.trustStorePassword','https.proxyHost','https.proxyPort'].each { key ->
+        if (System.getProperty(key)) systemProperty key, System.getProperty(key)
+    }
+}

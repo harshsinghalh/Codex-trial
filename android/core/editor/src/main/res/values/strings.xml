@@ -1,0 +1,64 @@
+<!-- SPDX-License-Identifier: EPL-2.0 -->
+<resources>
+    <string name="editor_add_block">Add block</string>
+    <string name="editor_readonly">Read only</string>
+    <string name="editor_pending">Saved locally · Pending sync</string>
+    <string name="editor_offline">Offline</string>
+    <string name="editor_synced">Synced</string>
+    <string name="editor_connected">Connected</string>
+    <string name="editor_add_item">Add item</string>
+    <string name="editor_copy">Copy</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_search">Search workspace</string>
+    <string name="editor_load_more">Load more</string>
+    <string name="editor_empty">No matches</string>
+    <string name="editor_retry">Retry</string>
+    <string name="editor_failure">Could not refresh the list.</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_open">Open item</string>
+    <string name="editor_blocks">Basic blocks</string>
+    <string name="editor_media">Media &amp; embeds</string>
+    <string name="editor_entities">Huly entities</string>
+    <string name="editor_mention">Mention</string>
+    <string name="editor_link">Link issue</string>
+    <string name="editor_version">Version %1$d</string>
+    <string name="editor_column">Add column</string>
+    <string name="editor_row">Add row</string>
+    <string name="editor_plain">Plain text</string>
+    <string-array name="editor_blocks_labels">
+        <item>Paragraph</item>
+        <item>Heading 1</item>
+        <item>Heading 2</item>
+        <item>Heading 3</item>
+        <item>Code block</item>
+        <item>Quote</item>
+        <item>Task list</item>
+        <item>To-do list</item>
+        <item>Bullet list</item>
+        <item>Numbered list</item>
+        <item>Divider</item>
+        <item>Table</item>
+    </string-array>
+    <string-array name="editor_resources_labels">
+        <item>Drive image</item>
+        <item>Attached image</item>
+        <item>Mention a person</item>
+        <item>Link an issue</item>
+        <item>Link a document</item>
+    </string-array>
+    <string-array name="editor_formats_labels">
+        <item>Bold</item>
+        <item>Italic</item>
+        <item>Underline</item>
+        <item>Strike</item>
+        <item>Code</item>
+    </string-array>
+    <string name="editor_device_image">From this device</string>
+    <string name="editor_photo_reading">Preparing image…</string>
+    <string name="editor_photo_invalid">Choose a JPEG, PNG or WebP image up to 16 MiB and 64 megapixels.</string>
+    <string name="editor_photo_notice">A resized copy without the original filename or location tags will be uploaded to this workspace.</string>
+    <string name="editor_photo_alt">Image description</string>
+    <string name="editor_photo_failed">Upload failed. Check your connection and try again.</string>
+    <string name="editor_photo_offline">Reconnect to upload this image.</string>
+    <string name="editor_photo_send">Upload and insert</string>
+</resources>

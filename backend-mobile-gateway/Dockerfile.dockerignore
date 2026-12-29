@@ -1,0 +1,10 @@
+**
+!Cargo.toml
+!Cargo.lock
+!core-rust/crates/huly-rpc/Cargo.toml
+!core-rust/crates/huly-rpc/src/**
+!core-rust/crates/huly-crypto/Cargo.toml
+!core-rust/crates/huly-crypto/src/**
+!backend-mobile-gateway/Cargo.toml
+!backend-mobile-gateway/Cargo.lock
+!backend-mobile-gateway/src/**

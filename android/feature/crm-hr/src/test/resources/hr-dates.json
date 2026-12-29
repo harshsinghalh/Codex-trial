@@ -1,0 +1,102 @@
+[
+  {
+    "zone": "Asia/Kolkata",
+    "date": "2024-02-29",
+    "expected": {
+      "year": 2024,
+      "month": 1,
+      "day": 29,
+      "offset": -330
+    }
+  },
+  {
+    "zone": "Asia/Kolkata",
+    "date": "2027-01-01",
+    "expected": {
+      "year": 2027,
+      "month": 0,
+      "day": 1,
+      "offset": -330
+    }
+  },
+  {
+    "zone": "Asia/Kathmandu",
+    "date": "2025-05-02",
+    "expected": {
+      "year": 2025,
+      "month": 4,
+      "day": 2,
+      "offset": -345
+    }
+  },
+  {
+    "zone": "America/New_York",
+    "date": "2026-03-08",
+    "expected": {
+      "year": 2026,
+      "month": 2,
+      "day": 8,
+      "offset": 300
+    }
+  },
+  {
+    "zone": "America/New_York",
+    "date": "2026-03-09",
+    "expected": {
+      "year": 2026,
+      "month": 2,
+      "day": 9,
+      "offset": 240
+    }
+  },
+  {
+    "zone": "America/New_York",
+    "date": "2026-11-01",
+    "expected": {
+      "year": 2026,
+      "month": 10,
+      "day": 1,
+      "offset": 240
+    }
+  },
+  {
+    "zone": "America/New_York",
+    "date": "2026-11-02",
+    "expected": {
+      "year": 2026,
+      "month": 10,
+      "day": 2,
+      "offset": 300
+    }
+  },
+  {
+    "zone": "Australia/Lord_Howe",
+    "date": "2026-04-05",
+    "expected": {
+      "year": 2026,
+      "month": 3,
+      "day": 5,
+      "offset": -660
+    }
+  },
+  {
+    "zone": "Australia/Lord_Howe",
+    "date": "2026-04-06",
+    "expected": {
+      "year": 2026,
+      "month": 3,
+      "day": 6,
+      "offset": -630
+    }
+  },
+  {
+    "zone": "UTC",
+    "date": "2026-12-31",
+    "expected": {
+      "year": 2026,
+      "month": 11,
+      "day": 31,
+      "offset": 0
+    }
+  }
+]

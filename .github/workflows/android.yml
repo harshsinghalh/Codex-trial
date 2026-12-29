@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: EPL-2.0
+name: Android and native verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'self-host/**'
+      - 'backend-mobile-gateway/**'
+      - 'core-rust/**'
+      - 'Cargo.*'
+      - 'scripts/**'
+      - 'verification/**'
+      - 'protocol-fixtures/**'
+      - 'stress-tests/**'
+      - '.github/actions/host-toolchain/**'
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+env:
+  RUSTUP_TOOLCHAIN: 1.91.1
+  HULY_GRADLE_WORKERS: 1
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/host-toolchain
+      - name: Prepare Android build tools and schema validator
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platforms;android-36" "build-tools;35.0.0" "ndk;29.0.14206865"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >>"$GITHUB_ENV"
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          cargo install --locked cargo-ndk --version 4.1.2
+          python3 -m venv "$RUNNER_TEMP/verify"
+          "$RUNNER_TEMP/verify/bin/pip" install jsonschema==4.25.1 pexpect==4.9.0
+          echo "$RUNNER_TEMP/verify/bin" >>"$GITHUB_PATH"
+      - run: scripts/verify-native.sh
+      - run: scripts/verify-imports.sh
+      - run: scripts/verify-convergence.sh
+      - run: scripts/verify-collaboration.sh
+      - run: scripts/verify-inventory.sh
+      - name: Compile device tests for the native engine, documents and both distributions
+        working-directory: android
+        run: ./gradlew :core:engine-bridge:assembleDebugAndroidTest :feature:documents:assembleDebugAndroidTest :app:assembleFossDebugAndroidTest :app:assemblePlayDebugAndroidTest
+      - name: Verify application and instrumentation packages before installation
+        run: python3 scripts/verify_device_packages.py
+      - name: Check cold launch gates and compile both profile and benchmark runners
+        run: |
+          python3 scripts/test-startup.py
+          python3 scripts/verify_startup.py --build-only
+      - name: Verify unsigned R8 packages and bundle contents
+        run: |
+          scripts/release-check.sh check
+          scripts/verify-bundles.sh
+      - name: Check universal distribution and isolated self-host configuration
+        run: |
+          python3 scripts/test-universal.py
+          python3 scripts/universal.py android/app/build/outputs/apk/*/release/*-unsigned.apk
+          python3 self-host/test_distribution.py android/app/build/outputs/apk/*/release/*-unsigned.apk
+          python3 self-host/test_host.py
+          python3 self-host/test_readiness.py
+          python3 self-host/test_runtime.py
+          python3 self-host/test_media.py
+          python3 self-host/test_pair.py
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nginx-core
+          NGINX_BIN=/usr/sbin/nginx python3 self-host/test_proxy.py
+      - name: Exercise offline APK signing with a disposable identity
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          python3 scripts/signing/assemble.py "$work/kit"
+          python3 scripts/signing/test_signer.py "$work/kit"
+      - name: Check device test result handling
+        run: python3 scripts/test-device-checks.py
+      - name: Build the gateway for the Android integration suite
+        run: cargo build --locked --release --target-dir target --manifest-path backend-mobile-gateway/Cargo.toml
+      - name: Run native, PDF, FOSS, Play and gateway instrumentation
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platform-tools" "emulator" "system-images;android-35;default;x86_64"
+          if [[ ! -w /dev/kvm ]]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          scripts/with-redpanda.sh scripts/verify-emulator.sh --gateway
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare Rust and the network fault driver
+        run: |
+          rustup toolchain install 1.91.1 --profile minimal
+          python3 -m venv "$RUNNER_TEMP/stress"
+          "$RUNNER_TEMP/stress/bin/pip" install websockets==16.0
+          echo "$RUNNER_TEMP/stress/bin" >>"$GITHUB_PATH"
+      - run: stress-tests/verify-offline.sh
+      - run: stress-tests/verify-storage.sh
+      - run: stress-tests/verify-upgrade.sh

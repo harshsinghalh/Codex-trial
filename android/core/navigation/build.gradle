@@ -1,0 +1,5 @@
+dependencies {
+    implementation project(':core:designsystem')
+    implementation libs.adaptive
+    implementation libs.window
+}

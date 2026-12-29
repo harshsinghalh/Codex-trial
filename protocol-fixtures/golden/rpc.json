@@ -1,0 +1,207 @@
+[
+  {
+    "method": "loadModel",
+    "params": [
+      0,
+      null
+    ],
+    "meta": {},
+    "id": 1,
+    "time": 1700000000000
+  },
+  {
+    "method": "getAccount",
+    "params": [],
+    "meta": {},
+    "id": 2,
+    "time": 1700000000001
+  },
+  {
+    "method": "findAll",
+    "params": [
+      "tracker:class:Issue",
+      {
+        "number": {
+          "$gte": 0,
+          "$lt": 25
+        }
+      },
+      {
+        "sort": {
+          "number": 1
+        },
+        "limit": 30
+      }
+    ],
+    "meta": {},
+    "id": 3,
+    "time": 1700000000002
+  },
+  {
+    "method": "tx",
+    "params": [
+      {
+        "_id": "tx0",
+        "_class": "core:class:TxCreateDoc",
+        "space": "core:space:Tx",
+        "objectId": "issue0",
+        "objectClass": "tracker:class:Issue",
+        "objectSpace": "space",
+        "modifiedOn": 1700000000000,
+        "modifiedBy": "account",
+        "createdBy": "account",
+        "attributes": {
+          "title": "Task 0",
+          "number": 0,
+          "status": "s0",
+          "tags": [
+            "tag0"
+          ],
+          "rank": "0|06eyxi:"
+        }
+      }
+    ],
+    "meta": {},
+    "id": 4,
+    "time": 1700000000003
+  },
+  {
+    "method": "loadChunk",
+    "params": [
+      "tracker",
+      1
+    ],
+    "meta": {},
+    "id": 5,
+    "time": 1700000000004
+  },
+  {
+    "method": "getDomainHash",
+    "params": [
+      "tracker"
+    ],
+    "meta": {},
+    "id": 6,
+    "time": 1700000000005
+  },
+  {
+    "method": "closeChunk",
+    "params": [
+      1
+    ],
+    "meta": {},
+    "id": 7,
+    "time": 1700000000006
+  },
+  {
+    "method": "loadDocs",
+    "params": [
+      "tracker",
+      [
+        "issue0"
+      ]
+    ],
+    "meta": {},
+    "id": 8,
+    "time": 1700000000007
+  },
+  {
+    "method": "searchFulltext",
+    "params": [
+      "Task",
+      {}
+    ],
+    "meta": {},
+    "id": 9,
+    "time": 1700000000008
+  },
+  {
+    "id": 2,
+    "result": {
+      "account": "account",
+      "text": "नमस्ते 🌿"
+    }
+  },
+  {
+    "id": 4,
+    "result": [
+      {
+        "title": "Task 0",
+        "number": 1,
+        "status": "s0",
+        "tags": [
+          "tag0",
+          "updated"
+        ],
+        "rank": "0|06eyxi:",
+        "_id": "issue0",
+        "_class": "tracker:class:Issue",
+        "space": "space",
+        "modifiedBy": "account",
+        "modifiedOn": 1700000000400,
+        "createdBy": "account",
+        "createdOn": 1700000000000,
+        "details": {
+          "owner": "u0"
+        },
+        "test:mixin:Audit": {
+          "verified": true
+        }
+      },
+      {
+        "title": "Task 1",
+        "number": 2,
+        "status": "s1",
+        "tags": [
+          "tag1",
+          "updated"
+        ],
+        "rank": "0|0ctxv0:",
+        "_id": "issue1",
+        "_class": "tracker:class:Issue",
+        "space": "space",
+        "modifiedBy": "account",
+        "modifiedOn": 1700000000401,
+        "createdBy": "account",
+        "createdOn": 1700000000001,
+        "details": {
+          "owner": "u1"
+        },
+        "test:mixin:Audit": {
+          "verified": false
+        }
+      },
+      {
+        "title": "Task 2",
+        "number": 3,
+        "status": "s2",
+        "tags": [
+          "tag2",
+          "updated"
+        ],
+        "rank": "0|0j8wsi:",
+        "_id": "issue2",
+        "_class": "tracker:class:Issue",
+        "space": "space",
+        "modifiedBy": "account",
+        "modifiedOn": 1700000000402,
+        "createdBy": "account",
+        "createdOn": 1700000000002,
+        "details": {
+          "owner": "u2"
+        },
+        "test:mixin:Audit": {
+          "verified": true
+        }
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "error": {
+      "code": "platform:status:BadRequest",
+      "params": {},
+      "severity": 4
+    }
+  }
+]

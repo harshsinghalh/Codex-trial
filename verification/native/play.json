@@ -1,0 +1,128 @@
+[
+  {
+    "apk_sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+    "input_sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+    "path": "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "source": "pkg:maven/androidx.graphics/graphics-path@1.0.1",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+    "input_sha256": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+    "path": "lib/arm64-v8a/libdatastore_shared_counter.so",
+    "source": "pkg:maven/androidx.datastore/datastore-core-android@1.1.7",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "fa88ebb7db497064aec731b28f2338af2d30fbcca4d8cff0c6a5653f0f693fd6",
+    "input_sha256": "fa88ebb7db497064aec731b28f2338af2d30fbcca4d8cff0c6a5653f0f693fd6",
+    "path": "lib/arm64-v8a/libhuly_uniffi.so",
+    "source": "local:huly-uniffi",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "abc26e994517bcaa3309acdb0a27373864086c7569c89d3087b8626fada9ef06",
+    "input_sha256": "abc26e994517bcaa3309acdb0a27373864086c7569c89d3087b8626fada9ef06",
+    "path": "lib/arm64-v8a/libjnidispatch.so",
+    "source": "pkg:maven/net.java.dev.jna/jna@5.19.1",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "4ec299867f73b693beeeabdadea118f00482092a476b99ddb5ba11d19766958d",
+    "input_sha256": "2aab55e59fe6d604baa5c52058f844240366e170418843248a4404705ee318fb",
+    "path": "lib/arm64-v8a/liblivekit_ffi.so",
+    "source": "pkg:maven/io.livekit/livekit-ffi-android@0.13.2",
+    "transform": "llvm-strip --strip-unneeded"
+  },
+  {
+    "apk_sha256": "2bd85451ed6ef800ed05483c35bc24c1241388101abe98b0655cc76af0e59d80",
+    "input_sha256": "2bd85451ed6ef800ed05483c35bc24c1241388101abe98b0655cc76af0e59d80",
+    "path": "lib/arm64-v8a/liblkjingle_peerconnection_so.so",
+    "source": "pkg:maven/io.github.webrtc-sdk/android-prefixed@150.7871.10",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b",
+    "input_sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b",
+    "path": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+    "source": "pkg:maven/androidx.graphics/graphics-path@1.0.1",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "716c5d8d2cac8ca0edf65da8f139c7886b726ac79d542a14edeb94994ba6d3dc",
+    "input_sha256": "716c5d8d2cac8ca0edf65da8f139c7886b726ac79d542a14edeb94994ba6d3dc",
+    "path": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+    "source": "pkg:maven/androidx.datastore/datastore-core-android@1.1.7",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "0fdc2ae27ee9b4abdc22b1053c34a0dcef107255de1226272374bcfdde2a836f",
+    "input_sha256": "0fdc2ae27ee9b4abdc22b1053c34a0dcef107255de1226272374bcfdde2a836f",
+    "path": "lib/armeabi-v7a/libhuly_uniffi.so",
+    "source": "local:huly-uniffi",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "9652282ef31834281229370a354d56c1522fe36e93625169df99b3e346f76092",
+    "input_sha256": "9652282ef31834281229370a354d56c1522fe36e93625169df99b3e346f76092",
+    "path": "lib/armeabi-v7a/libjnidispatch.so",
+    "source": "pkg:maven/net.java.dev.jna/jna@5.19.1",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "0323d9c31f349fbd40e44fe9cf1dae688bea211da5547b07b5cfa6da504806b7",
+    "input_sha256": "21c1c1c73d97eaad115af3a766720d471c9e0cb8de22941ff47e026e5518cd6b",
+    "path": "lib/armeabi-v7a/liblivekit_ffi.so",
+    "source": "pkg:maven/io.livekit/livekit-ffi-android@0.13.2",
+    "transform": "llvm-strip --strip-unneeded"
+  },
+  {
+    "apk_sha256": "af368ed374771e8d3d4a021fe99b3153d8623deaf901ea41a86106cd4474264a",
+    "input_sha256": "af368ed374771e8d3d4a021fe99b3153d8623deaf901ea41a86106cd4474264a",
+    "path": "lib/armeabi-v7a/liblkjingle_peerconnection_so.so",
+    "source": "pkg:maven/io.github.webrtc-sdk/android-prefixed@150.7871.10",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "4e56c996f13670e70082658de7880c4020eabf4f25e43387f88ed78a713fc9f0",
+    "input_sha256": "4e56c996f13670e70082658de7880c4020eabf4f25e43387f88ed78a713fc9f0",
+    "path": "lib/x86_64/libandroidx.graphics.path.so",
+    "source": "pkg:maven/androidx.graphics/graphics-path@1.0.1",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+    "input_sha256": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+    "path": "lib/x86_64/libdatastore_shared_counter.so",
+    "source": "pkg:maven/androidx.datastore/datastore-core-android@1.1.7",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "f8fc4c83d82521e8b27e84f337f307a5d824f459176192c3ded002298ec26aff",
+    "input_sha256": "f8fc4c83d82521e8b27e84f337f307a5d824f459176192c3ded002298ec26aff",
+    "path": "lib/x86_64/libhuly_uniffi.so",
+    "source": "local:huly-uniffi",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "3809247e9b804a05ed8377b87d545cf5b5e97f960f75e725bc8497b40260e417",
+    "input_sha256": "3809247e9b804a05ed8377b87d545cf5b5e97f960f75e725bc8497b40260e417",
+    "path": "lib/x86_64/libjnidispatch.so",
+    "source": "pkg:maven/net.java.dev.jna/jna@5.19.1",
+    "transform": "unchanged"
+  },
+  {
+    "apk_sha256": "fd028e8e1435f5d244039e7020167e4f8ed8ad7eb0d160702839084feefbfb2c",
+    "input_sha256": "542ac60989da965cc4714243a72605c78376d63d8921c7e72693768a00e811c9",
+    "path": "lib/x86_64/liblivekit_ffi.so",
+    "source": "pkg:maven/io.livekit/livekit-ffi-android@0.13.2",
+    "transform": "llvm-strip --strip-unneeded"
+  },
+  {
+    "apk_sha256": "736651f6897b4dd88c874f79ccc6d9cc3fbbbb7f53b0a3c19575649b2a8d8652",
+    "input_sha256": "736651f6897b4dd88c874f79ccc6d9cc3fbbbb7f53b0a3c19575649b2a8d8652",
+    "path": "lib/x86_64/liblkjingle_peerconnection_so.so",
+    "source": "pkg:maven/io.github.webrtc-sdk/android-prefixed@150.7871.10",
+    "transform": "unchanged"
+  }
+]

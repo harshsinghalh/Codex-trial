@@ -1,0 +1,52 @@
+[package]
+name = "huly-mobile-gateway"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+license = "EPL-2.0"
+publish = false
+
+# Avoid unifying broker and image codec dependencies with the NDK build.
+[workspace]
+resolver = "3"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "huly-mobile-gateway"
+path = "src/main.rs"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "symbols"
+opt-level = "s"
+
+[features]
+redpanda-test = []
+
+[dependencies]
+huly-crypto = { path = "../core-rust/crates/huly-crypto" }
+huly-rpc = { path = "../core-rust/crates/huly-rpc" }
+axum = {version="0.8.9",default-features=false,features=["http1","json","query","tokio"]}
+blurhash = "0.2"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "avif"] }
+jsonwebtoken = {version="10",features=["aws_lc_rs"]}
+rdkafka = {version="0.38",features=["cmake-build","ssl","tokio"]}
+reqwest = {version="0.12",default-features=false,features=["json","http2","stream","rustls-tls-webpki-roots"]}
+rusqlite = {version="0.37",features=["bundled-sqlcipher-vendored-openssl"]}
+serde = {version="1",features=["derive"]}
+serde_json = {version="1",features=["preserve_order"]}
+tokio = {version="1",features=["rt-multi-thread","macros","fs","signal","net","time","sync"]}
+url = "2"
+uuid = {version="1",features=["v4","serde"]}
+zeroize = "1.8"
+
+[dev-dependencies]
+tempfile = "3"
+tokio-tungstenite = "0.28"
+futures-util = "0.3"
+tokio-rustls = {version="0.26",default-features=false,features=["aws_lc_rs"]}
+rustls-pemfile = "2"

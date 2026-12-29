@@ -1,0 +1,64 @@
+<!-- SPDX-License-Identifier: EPL-2.0 -->
+<resources>
+    <string name="editor_add_block">إضافة كتلة</string>
+    <string name="editor_readonly">للقراءة فقط</string>
+    <string name="editor_pending">محفوظ محليًا · بانتظار المزامنة</string>
+    <string name="editor_offline">غير متصل</string>
+    <string name="editor_synced">تمت المزامنة</string>
+    <string name="editor_connected">متصل</string>
+    <string name="editor_add_item">إضافة عنصر</string>
+    <string name="editor_copy">نسخ</string>
+    <string name="editor_cancel">إلغاء</string>
+    <string name="editor_search">البحث في مساحة العمل</string>
+    <string name="editor_load_more">تحميل المزيد</string>
+    <string name="editor_empty">لا توجد نتائج</string>
+    <string name="editor_retry">إعادة المحاولة</string>
+    <string name="editor_failure">تعذر تحديث القائمة.</string>
+    <string name="editor_close">إغلاق</string>
+    <string name="editor_open">فتح العنصر</string>
+    <string name="editor_blocks">الكتل الأساسية</string>
+    <string name="editor_media">الوسائط والمحتوى المضمّن</string>
+    <string name="editor_entities">عناصر هولي</string>
+    <string name="editor_mention">إشارة</string>
+    <string name="editor_link">ربط مهمة</string>
+    <string name="editor_version">الإصدار %1$d</string>
+    <string name="editor_column">إضافة عمود</string>
+    <string name="editor_row">إضافة صف</string>
+    <string name="editor_plain">نص عادي</string>
+    <string-array name="editor_blocks_labels">
+        <item>فقرة</item>
+        <item>عنوان ١</item>
+        <item>عنوان ٢</item>
+        <item>عنوان ٣</item>
+        <item>كتلة تعليمات برمجية</item>
+        <item>اقتباس</item>
+        <item>قائمة مهام</item>
+        <item>قائمة أعمال</item>
+        <item>قائمة نقطية</item>
+        <item>قائمة مرقمة</item>
+        <item>فاصل</item>
+        <item>جدول</item>
+    </string-array>
+    <string-array name="editor_resources_labels">
+        <item>صورة من القرص</item>
+        <item>صورة مرفقة</item>
+        <item>الإشارة إلى شخص</item>
+        <item>ربط مهمة</item>
+        <item>ربط مستند</item>
+    </string-array>
+    <string-array name="editor_formats_labels">
+        <item>عريض</item>
+        <item>مائل</item>
+        <item>تسطير</item>
+        <item>يتوسطه خط</item>
+        <item>رمز برمجي</item>
+    </string-array>
+    <string name="editor_device_image">من هذا الجهاز</string>
+    <string name="editor_photo_reading">جارٍ تجهيز الصورة…</string>
+    <string name="editor_photo_invalid">اختر صورة JPEG أو PNG أو WebP بحجم لا يتجاوز 16 ميبي بايت ودقة تصل إلى 64 ميغابكسل.</string>
+    <string name="editor_photo_notice">سيتم رفع نسخة مصغرة إلى مساحة العمل هذه من دون اسم الملف الأصلي أو بيانات الموقع.</string>
+    <string name="editor_photo_alt">وصف الصورة</string>
+    <string name="editor_photo_failed">تعذر رفع الصورة. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="editor_photo_offline">أعد الاتصال لرفع هذه الصورة.</string>
+    <string name="editor_photo_send">رفع وإدراج</string>
+</resources>

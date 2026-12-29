@@ -1,0 +1,247 @@
+{
+  "version": "v0.7.426",
+  "source": "e463a28067caf1e24c1a6801f65b4dd6850d78b1dc8b5d78e9671cd8daa779e1",
+  "tests": "be735793a6e83f5375c0119c7c1a365ded91e03611c756fead34f7995bde6902",
+  "example": "67748580abcde01234ffffff",
+  "encoded": "6orjed1o6ks30ob2cdi6ac1h68pj8pj6cpj6cpg0",
+  "fixtures": [
+    {
+      "title": "generates daily recurring values",
+      "rule": {
+        "freq": "DAILY",
+        "interval": 1
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1704844800000,
+      "expected": [
+        1704067200000,
+        1704153600000,
+        1704240000000,
+        1704326400000,
+        1704412800000,
+        1704499200000,
+        1704585600000,
+        1704672000000,
+        1704758400000,
+        1704844800000
+      ]
+    },
+    {
+      "title": "supports bySetPos (positive) for monthly frequency",
+      "rule": {
+        "freq": "MONTHLY",
+        "interval": 1,
+        "byDay": [
+          "MO"
+        ],
+        "bySetPos": [
+          1
+        ]
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1711843200000,
+      "expected": [
+        1704067200000,
+        1707091200000,
+        1709510400000
+      ]
+    },
+    {
+      "title": "supports bySetPos (negative) for monthly frequency",
+      "rule": {
+        "freq": "MONTHLY",
+        "interval": 1,
+        "byDay": [
+          "FR"
+        ],
+        "bySetPos": [
+          -1
+        ]
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1711843200000,
+      "expected": [
+        1706227200000,
+        1708646400000,
+        1711670400000
+      ]
+    },
+    {
+      "title": "supports bySetPos (positive) for yearly frequency",
+      "rule": {
+        "freq": "YEARLY",
+        "interval": 1,
+        "byMonth": [
+          0
+        ],
+        "byDay": [
+          "SU"
+        ],
+        "bySetPos": [
+          1
+        ]
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1798675200000,
+      "expected": [
+        1704585600000,
+        1736035200000,
+        1767484800000
+      ]
+    },
+    {
+      "title": "supports bySetPos (negative) for yearly frequency",
+      "rule": {
+        "freq": "YEARLY",
+        "interval": 1,
+        "byMonth": [
+          11
+        ],
+        "byDay": [
+          "WE"
+        ],
+        "bySetPos": [
+          -1
+        ]
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1798675200000,
+      "expected": [
+        1735084800000,
+        1767139200000,
+        1798588800000
+      ]
+    },
+    {
+      "title": "generates weekly recurring values",
+      "rule": {
+        "freq": "WEEKLY",
+        "interval": 1,
+        "byDay": [
+          "TU"
+        ]
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1704844800000,
+      "expected": [
+        1704153600000,
+        1704758400000
+      ]
+    },
+    {
+      "title": "generates monthly recurring values",
+      "rule": {
+        "freq": "MONTHLY",
+        "interval": 1,
+        "byMonthDay": [
+          1
+        ]
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1704844800000,
+      "expected": [
+        1704067200000
+      ]
+    },
+    {
+      "title": "generates yearly recurring values",
+      "rule": {
+        "freq": "YEARLY",
+        "interval": 1,
+        "byMonth": [
+          0
+        ],
+        "byMonthDay": [
+          1
+        ]
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1704844800000,
+      "expected": [
+        1704067200000
+      ]
+    },
+    {
+      "title": "respects count limit",
+      "rule": {
+        "freq": "DAILY",
+        "interval": 1,
+        "count": 3
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1704844800000,
+      "expected": [
+        1704067200000,
+        1704153600000,
+        1704240000000
+      ]
+    },
+    {
+      "title": "respects endDate limit",
+      "rule": {
+        "freq": "DAILY",
+        "interval": 1,
+        "endDate": 1704240000000
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1704844800000,
+      "expected": [
+        1704067200000,
+        1704153600000,
+        1704240000000
+      ]
+    },
+    {
+      "title": "throws on invalid frequency",
+      "rule": {
+        "freq": "INVALID"
+      },
+      "start": 1704067200000,
+      "from": 1704067200000,
+      "to": 1704844800000,
+      "error": "Invalid recurring rule frequency"
+    },
+    {
+      "title": "generates simple monthly recurring values (no specific rules)",
+      "rule": {
+        "freq": "MONTHLY",
+        "interval": 1
+      },
+      "start": 1705312800000,
+      "from": 1704067200000,
+      "to": 1714521599000,
+      "expected": [
+        1705312800000,
+        1707991200000,
+        1710496800000,
+        1713175200000
+      ]
+    },
+    {
+      "title": "generates simple yearly recurring values (no specific rules)",
+      "rule": {
+        "freq": "YEARLY",
+        "interval": 1
+      },
+      "start": 1710064800000,
+      "from": 1704067200000,
+      "to": 1830297599000,
+      "expected": [
+        1710064800000,
+        1741600800000,
+        1773136800000,
+        1804672800000
+      ]
+    }
+  ]
+}

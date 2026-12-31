@@ -10,6 +10,8 @@ Version 0.5.1 lets you paste a fresh sign-in link from email, even when the proj
 
 ## What was checked
 
+- Gradle assembled the debug, instrumentation and optimized release builds. An initial Gradle worker connection timed out. The full build passed on a repeat run. Lint reported two warnings in each configuration and no errors.
+- The downloadable APK passed Android signature verification and 16 KiB ZIP alignment. The repository contains no signing key. To check the download, run `sha256sum -c SHA256SUMS` in the downloads directory.
 - The debug and release unit suites each ran 70 tests. They cover profile validation, note and file rules, session refresh, and rejection of unrelated, expired, duplicate or mismatched sign-in links. The authentication responses in these tests are simulated.
 - The Android 9 debug walkthrough in 0.5.0 visited the home screen, tasks, calendar, files and note editor, then switched tabs 24 times. The seven screenshots and the sped-up recording in this branch use sample data. The [walkthrough](docs/ANDROID-VERIFICATION.md) is reproducible.
 - The 0.5.0 release driver completed three personal-space rounds. Its fourth round tried to reselect Home when it was already active. The updated driver visits Tasks first so it can check an actual transition back to Home. The original failure is retained in the test record.

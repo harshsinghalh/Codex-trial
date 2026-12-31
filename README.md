@@ -7,6 +7,10 @@ Write a note, give a task a due date or keep a file handy on your phone. The And
 
 **0.5.1 is a test build for Android 9 and newer.** The app has no built-in project address, account or key. You supply the connection file on your device. See [what we tested](TASK_STATE.md) before using it.
 
+[Download the Android test APK](downloads/OpenWorkspace-0.5.1-release-test.apk?raw=1) · [SHA-256 checksum](downloads/SHA256SUMS)
+
+This APK is an optimized build signed with a disposable test certificate. It cannot update an installation signed with a different key. Back up any local work first. For regular use, build from source with your own long-term signing key. Never upload the key or your project file.
+
 ## Inside a personal space
 
 | Home | Tasks | Calendar | Drive |

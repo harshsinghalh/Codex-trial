@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.openworkspace.renderqa">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
+    <queries><package android:name="io.openworkspace.android.debug" /></queries>
+    <application android:allowBackup="false" android:label="Workspace debug visuals" android:testOnly="true" />
+    <instrumentation android:name=".ReleaseJourney" android:targetPackage="io.openworkspace.renderqa" />
+</manifest>

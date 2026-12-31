@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.openworkspace.deviceqa">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
+    <queries><package android:name="io.openworkspace.android" /></queries>
+    <application android:allowBackup="false" android:label="Workspace device tests" android:testOnly="true" />
+    <instrumentation android:name=".ReleaseJourney" android:targetPackage="io.openworkspace.deviceqa" />
+</manifest>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Open Workspace</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#D7E3FA</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
